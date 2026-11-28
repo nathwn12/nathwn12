@@ -17,7 +17,7 @@ Backend development, APIs, databases, authentication, and frontend applications.
 
 - [Hand](https://github.com/nathwn12/hand) — Browser automation and Windows computer use in one MCP server: headless Chrome over CDP, native UI via UIA, one Rust binary, no pointer steal.
 - [Gladius](https://github.com/nathwn12/gladius) — Gives an agent a real headless browser to test, screenshot, and check layout.
-- [Puppet](https://github.com/nathwn12/puppet) — Drives Windows apps without stealing focus or moving the pointer: screenshot, windows, input, and cursor over MCP.
+- [Puppet](https://github.com/nathwn12/puppet) — Drives Windows apps without stealing focus or moving the pointer: screenshot, Windows, input, and cursor over MCP.
 - [oc-collections](https://github.com/nathwn12/oc-collections) — Installs OpenCode plugins, MCP servers, and CLIs one package at a time.
 - [oc-templates](https://github.com/nathwn12/oc-templates) — Scaffolds an OpenCode v2 plugin with a dependency-free stdio MCP server.
 - [AIMP Discord Presence](https://github.com/nathwn12/aimp-discord-presence) — Shows the current AIMP track on Discord with artist, track, and album art.
@@ -41,5 +41,5 @@ I build and maintain projects independently, and publish packages on npm. Here a
 </p>
 
 <p align="center">
-  <sub><a href="https://github.com/nathwn12?tab=repositories">All projects</a></sub>
+  <sub><a href="https://GitHub.com/nathwn12?tab=repositories">All projects</a></sub>
 </p>
