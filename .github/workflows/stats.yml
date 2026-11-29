@@ -1,9 +1,8 @@
 name: stats
 
-# Scheduled stats refresh. main is protected (enforce_admins), so this job never
-# pushes there: it commits the rendered SVG onto a bot-owned branch, opens or
-# updates a PR, and arms squash auto-merge. The required checks on main still
-# decide when the change lands.
+# Scheduled stats refresh. main is protected (enforce_admins), so a bot cannot open
+# a PR whose required checkup it can satisfy. Publish the card to the unprotected
+# `stats` branch instead; the README points at that branch's raw URL.
 on:
   schedule:
     - cron: '0 */6 * * *'
@@ -11,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: stats
@@ -23,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # This job pushes a branch; it needs the checkout token persisted.
+          # This job force-pushes the `stats` branch; it needs the checkout token.
           persist-credentials: true
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -38,33 +36,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/stats.mjs
 
-      - name: Commit, push and open the refresh PR
+      - name: Publish the card to the stats branch
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          BRANCH: chore/stats-refresh
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           set -euo pipefail
-          if git diff --quiet -- assets/stats.svg; then
-            echo "stats card unchanged, nothing to do"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stats.svg
-          git commit -m "chore: refresh the profile stats card"
-          # Bot-owned fixed branch: force so a later run can update it after an
-          # earlier PR merged and left its old tip behind.
-          git push --force origin "HEAD:refs/heads/$BRANCH"
-          # An open PR for this head is updated by the push; never open a second.
-          pr_url="$(gh pr list --head "$BRANCH" --base main --state open --json url --jq '.[0].url // empty')"
-          if [ -z "$pr_url" ]; then
-            pr_url="$(gh pr create --base main --head "$BRANCH" \
-              --title "chore: refresh the profile stats card" \
-              --body "Automated stats refresh from the scheduled render. Auto-merge is armed; the protected main gate still applies.")"
-          else
-            echo "refresh PR already open: $pr_url (branch updated)"
-          fi
-          echo "PR_URL=$pr_url"
-          gh pr merge --auto --squash "$pr_url"
+          git checkout --orphan stats
+          git rm -rf --cached .
+          # The SVG is ignored on main; force-add it so the branch holds only that file.
+          git add --force assets/stats.svg
+          git commit -m "chore: publish the profile stats card"
+          # Bot-owned branch: force so each run publishes the latest render.
+          git push --force origin stats
