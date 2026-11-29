@@ -68,3 +68,8 @@ jobs:
           fi
           echo "PR_URL=$pr_url"
           gh pr merge --auto --squash "$pr_url"
+          # workflow_dispatch always creates a run even from GITHUB_TOKEN (GitHub
+          # docs: "Triggering a workflow from a workflow"). The PR's push event
+          # above does not, so the required checkup never appears; dispatch it
+          # against the refresh branch so the check attaches to the PR head.
+          gh workflow run checkup.yml --ref "$BRANCH"
