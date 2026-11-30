@@ -1,9 +1,11 @@
 <p align="center">
   <img src="assets/signature-glyph.svg" width="120" height="120" alt="nathwn12 icon" />
 </p>
-<h1 align="center">Nathaniel Nikolai Ladero — AI Forward Engineer</h1>
+<h1 align="center">Hi, I'm Nathan</h1>
 
-I build agent tooling: MCP servers that give models a bounded way into a real browser and the Windows desktop, and OpenCode plugins that make the agent loop observable. Three years of production C#/.NET backend work before this — payments, auth, query performance — so I care about contracts, failure modes and evidence over demos.
+<p align="center"><strong>AI Forward Engineer</strong> — I build the layer between models and real systems.</p>
+
+MCP servers that give models a bounded way into a real browser and the Windows desktop; OpenCode plugins that make the agent loop observable. Three years of production C#/.NET backend work before this — payments, auth, query performance — so I care about contracts, failure modes and evidence over demos.
 
 **Open to AI Engineer / Agentic Engineer / Forward Deployed Engineer roles — remote, Philippines (UTC+8).**
 
