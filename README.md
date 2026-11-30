@@ -1,38 +1,30 @@
 <p align="center">
   <img src="assets/signature-glyph.svg" width="120" height="120" alt="nathwn12 icon" />
 </p>
-<h1 align="center">Hi, I’m Nathan</h1>
+<h1 align="center">Nathaniel Nikolai Ladero — AI Forward Engineer</h1>
 
-I’m a full-stack developer with three years of professional backend experience and frontend experience from building my own projects. I build and maintain software with AI-assisted tools as part of my daily workflow.
+I build agent tooling: MCP servers that give models a bounded way into a real browser and the Windows desktop, and OpenCode plugins that make the agent loop observable. Three years of production C#/.NET backend work before this — payments, auth, query performance — so I care about contracts, failure modes and evidence over demos.
 
-**Open to work** — backend and full-stack roles.
+**Open to AI Engineer / Agentic Engineer / Forward Deployed Engineer roles — remote, Philippines (UTC+8).**
 
-[Portfolio](https://nathwn12.github.io/) · [Resume](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-Resume.pdf) · [CV](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-CV.pdf) · [LinkedIn](https://www.linkedin.com/in/nathaniel-nikolai-l-184181261/) · [Email](mailto:nathanielnikolai.ladero@gmail.com)
+[Portfolio](https://nathwn12.github.io/) · [Resume](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-Resume.pdf) · [CV](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-CV.pdf) · [LinkedIn](https://www.linkedin.com/in/nathaniel-nikolai-l-184181261/) · [npm](https://www.npmjs.com/~nathwn12) · [Email](mailto:nathanielnikolai.ladero@gmail.com)
 
 ## What I work with
 
-Backend development, APIs, databases, authentication, and frontend applications. I work across TypeScript, JavaScript, C#, Rust, Python, SQL, React, Vue, ASP.NET Core, and Postgres.
+AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrieval-augmented memory (SQLite FTS5/BM25), prompt and context engineering, local open-weight models (Ollama, LM Studio, llama.cpp), and computer use. Languages: Python, C#, TypeScript, JavaScript, Rust, SQL. Backend: ASP.NET Core, .NET, REST, EF Core, MySQL/MariaDB, Redis, Docker, AWS, GitHub Actions.
 
-## Selected projects
+## Featured projects
 
-- [Hand](https://github.com/nathwn12/hand) — Browser automation and Windows computer use in one MCP server: headless Chrome over CDP, native UI via UIA, one Rust binary, no pointer steal.
-- [Gladius](https://github.com/nathwn12/gladius) — Gives an agent a real headless browser to test, screenshot, and check layout.
-- [Puppet](https://github.com/nathwn12/puppet) — Drives Windows apps without stealing focus or moving the pointer: screenshot, Windows, input, and cursor over MCP.
-- [oc-collections](https://github.com/nathwn12/oc-collections) — Installs OpenCode plugins, MCP servers, and CLIs one package at a time.
-- [oc-templates](https://github.com/nathwn12/oc-templates) — Scaffolds an OpenCode v2 plugin with a dependency-free stdio MCP server.
-- [AIMP Discord Presence](https://github.com/nathwn12/aimp-discord-presence) — Shows the current AIMP track on Discord with artist, track, and album art.
-- [Potflix](https://github.com/nathwn12/potflix) — Shows the current PotPlayer title on Discord with matched artwork and episode details.
-- [bytefry](https://github.com/nathwn12/bytefry) — Deep-fries images locally on Windows with repeat JPEG crush, a bulge, and five filters.
-- [Vencord Bootstrap](https://github.com/nathwn12/vencord-bootstrap) — Installs and repairs Vencord from the official release with one PowerShell line.
-- [Arc Installer](https://github.com/nathwn12/arc-installer) — Installs and repairs the ARC icon theme on Windows 10 and 11.
-- [sp2yt](https://github.com/nathwn12/spotify-playlist-to-youtube) — Copies a public Spotify playlist into YouTube Music without an API key.
-- [Chromium extensions](https://github.com/nathwn12/my-chromium-extensions) — Normalizes site loudness, slows playback with reverb, and reports media presence.
+- **[Hand](https://github.com/nathwn12/hand)** — one MCP server for headless Chrome and the Windows desktop: 44 tools, one Rust binary, no pointer steal or focus change by default. Published on npm as `hand-mcp`.
+- **[Gladius](https://github.com/nathwn12/gladius)** — a 25-tool headless-browser MCP server driven directly over CDP: stable accessibility refs, layout assertions, a pinned hash-verified browser, no Node or Playwright in the runtime path.
+- **[Puppet](https://github.com/nathwn12/puppet)** — a 7-tool Windows desktop MCP server that revalidates one target per call, with no focus steal and deny-by-default clipboard writes.
+- **[oc-collections](https://github.com/nathwn12/oc-collections)** — the OpenCode package family: session telemetry, V1-to-V2 hook compatibility, setup tooling, MCP launchers, and a dependency-free stdio MCP scaffold.
 
 ## Open source
 
-I build and maintain projects independently, and publish packages on npm. Here are twelve packages I maintain:
+I build and maintain these independently. **46,800+ npm installs across 13 packages** (December 2026):
 
-[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title)
+[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title) · [oc-discord-rpc](https://www.npmjs.com/package/oc-discord-rpc)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nathwn12/nathwn12/stats/assets/stats.svg" alt="npm downloads for the last 30 days and all time, GitHub contributions for the last 12 months, lifetime public PRs merged, and daily contributions for the last 30 days" />
