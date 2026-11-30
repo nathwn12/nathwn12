@@ -55,7 +55,6 @@ const NUMBER_SIZE = 44
 const ACTIVITY_QUERY = `query {
   user(login: "${USER}") {
     contributionsCollection {
-      totalCommitContributions
       totalPullRequestContributions
       contributionCalendar {
         totalContributions
@@ -65,6 +64,18 @@ const ACTIVITY_QUERY = `query {
   }
 }`
 
+
+const MERGED_PRS_QUERY = `query ($after: String) {
+  user(login: "${USER}") {
+    pullRequests(states: MERGED, first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id
+        repository { isPrivate }
+      }
+    }
+  }
+}`
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -135,16 +146,18 @@ async function npmDownloads(pkg, through) {
   return { package: pkg, week: counts.week, month: counts.month, allTime: await allTimeDownloads(pkg, through) }
 }
 
-function ghGraphQL() {
+function ghGraphQL(query, variables = {}) {
   return new Promise((resolve, reject) => {
-    execFile('gh', ['api', 'graphql', '-f', `query=${ACTIVITY_QUERY}`], { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
+    const args = ['api', 'graphql', '-f', `query=${query}`]
+    for (const [key, value] of Object.entries(variables)) args.push('-f', `${key}=${value}`)
+    execFile('gh', args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
       if (error) reject(error)
       else resolve(stdout)
     })
   })
 }
 
-function apiGraphQL() {
+function apiGraphQL(query, variables = {}) {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
   if (!token) throw new Error('gh is not on PATH and neither GITHUB_TOKEN nor GH_TOKEN is set')
   return fetchJson('https://api.github.com/graphql', {
@@ -154,16 +167,38 @@ function apiGraphQL() {
       'content-type': 'application/json',
       'user-agent': `${USER}-profile-stats`
     },
-    body: JSON.stringify({ query: ACTIVITY_QUERY })
+    body: JSON.stringify({ query, variables })
   })
 }
 
-function unwrapActivity(payload) {
+function unwrapData(payload) {
   if (!payload || typeof payload !== 'object') throw new Error('GitHub returned no payload')
   if (Array.isArray(payload.errors) && payload.errors.length > 0) {
     throw new Error(`GitHub GraphQL error: ${payload.errors.map((e) => e.message).join('; ')}`)
   }
-  const user = payload.data?.user
+  return payload.data
+}
+
+async function githubGraphQL(query, variables) {
+  let raw
+  try {
+    raw = await ghGraphQL(query, variables)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error // gh exists but failed: say so, do not paper over it
+    return unwrapData(await apiGraphQL(query, variables))
+  }
+  let payload
+  try {
+    payload = JSON.parse(raw)
+  } catch {
+    throw new Error(`gh api graphql returned unparseable output: ${String(raw).slice(0, 300)}`)
+  }
+  return unwrapData(payload)
+}
+
+async function githubActivity() {
+  const data = await githubGraphQL(ACTIVITY_QUERY)
+  const user = data?.user
   if (!user) throw new Error('GitHub GraphQL returned no user')
   const collection = user.contributionsCollection
   const calendar = collection?.contributionCalendar
@@ -173,21 +208,40 @@ function unwrapActivity(payload) {
   return collection
 }
 
-async function githubActivity() {
-  let raw
-  try {
-    raw = await ghGraphQL()
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error // gh exists but failed: say so, do not paper over it
-    return unwrapActivity(await apiGraphQL())
+export async function publicMergedPRs(getGraphQL = githubGraphQL) {
+  const ids = new Set()
+  const cursors = new Set()
+  let after
+  for (;;) {
+    const data = await getGraphQL(MERGED_PRS_QUERY, after ? { after } : {})
+    const connection = data?.user?.pullRequests
+    if (!connection || !Array.isArray(connection.nodes)) {
+      throw new Error('GitHub GraphQL returned no merged pull request page')
+    }
+    const info = connection.pageInfo
+    if (!info || typeof info.hasNextPage !== 'boolean' ||
+        (info.hasNextPage && (typeof info.endCursor !== 'string' || info.endCursor.length === 0))) {
+      throw new Error('GitHub GraphQL returned incomplete pagination for merged pull requests')
+    }
+    if (info.hasNextPage && connection.nodes.length === 0) {
+      throw new Error('GitHub GraphQL returned an empty page before pagination finished')
+    }
+    for (const pr of connection.nodes) {
+      if (!pr || typeof pr.id !== 'string' || pr.id.length === 0) {
+        throw new Error('GitHub returned a merged pull request without an id')
+      }
+      if (!pr.repository || typeof pr.repository.isPrivate !== 'boolean') {
+        throw new Error('GitHub returned a merged pull request without repository privacy')
+      }
+      if (!pr.repository.isPrivate) ids.add(pr.id)
+    }
+    if (!info.hasNextPage) return ids.size
+    if (cursors.has(info.endCursor)) {
+      throw new Error('GitHub GraphQL repeated a pagination cursor for merged pull requests')
+    }
+    cursors.add(info.endCursor)
+    after = info.endCursor
   }
-  let payload
-  try {
-    payload = JSON.parse(raw)
-  } catch {
-    throw new Error(`gh api graphql returned unparseable output: ${String(raw).slice(0, 300)}`)
-  }
-  return unwrapActivity(payload)
 }
 
 
@@ -236,7 +290,7 @@ function text(x, y, size, content, options = {}) {
   )
 }
 
-export function renderCard({ npmMonth, npmAllTime, through, contributions, commits, activity, generated }) {
+export function renderCard({ npmMonth, npmAllTime, through, contributions, publicPRs, activity, generated }) {
   if (!Array.isArray(activity) || activity.length !== ACTIVITY_DAYS) {
     throw new Error(`expected ${ACTIVITY_DAYS} activity days, got ${Array.isArray(activity) ? activity.length : 'none'}`)
   }
@@ -257,7 +311,7 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, commi
     { top: 'npm downloads', bottom: `30 days · ${PACKAGES.length} packages`, value: formatNumber(npmMonth) },
     { top: 'npm downloads', bottom: `all-time · ${PACKAGES.length} packages`, value: formatNumber(npmAllTime) },
     { top: 'GitHub contributions', bottom: 'last 12 months', value: formatNumber(contributions) },
-    { top: 'GitHub commits', bottom: 'last 12 months', value: formatNumber(commits) }
+    { top: 'public PRs merged', bottom: 'lifetime', value: formatNumber(publicPRs) }
   ]
   const room = COLUMN_W - COLUMN_GAP
   const widest = numbers.map(({ value }) => value).reduce((a, b) => (b.length > a.length ? b : a))
@@ -269,8 +323,8 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, commi
   const stats = numbers
     .map(({ top, bottom, value }, index) =>
       [
-        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 60, 12, top, { weight: 400 }),
-        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 44, 12, bottom, { weight: 400 }),
+        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 60, 13, top, { weight: 400 }),
+        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 44, 13, bottom, { weight: 400 }),
         text(RIGHT_X + index * COLUMN_W, NUMBER_Y, numberSize, value, { weight: 600 })
       ].join('\n')
     )
@@ -278,9 +332,10 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, commi
 
   const stamp = generated.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const summary =
-    `${USER}: ${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
+    `${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
     `${formatNumber(npmAllTime)} all-time npm downloads across ${PACKAGES.length} packages through ${through}, ` +
-    `${formatNumber(contributions)} GitHub contributions and ${formatNumber(commits)} commits in the last 12 months; ` +
+    `${formatNumber(contributions)} GitHub contributions in the last 12 months, ` +
+    `${formatNumber(publicPRs)} public PRs merged lifetime; ` +
     `${activeDays} active days from ${activity[0].date} through ${activity.at(-1).date}`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}">
@@ -319,8 +374,8 @@ async function collect() {
       npmDownloadsThrough: through,
       github: {
         contributions: activity.contributionCalendar.totalContributions,
-        commits: activity.totalCommitContributions,
         pullRequests: activity.totalPullRequestContributions,
+        publicPRsMerged: await publicMergedPRs(),
         calendarDays: days.length,
         calendarRange: [days[0].date, days[days.length - 1].date]
       },
@@ -341,7 +396,7 @@ async function main() {
     npmAllTime: report.npmDownloadsAllTime,
     through: report.npmDownloadsThrough,
     contributions: report.github.contributions,
-    commits: report.github.commits,
+    publicPRs: report.github.publicPRsMerged,
     activity: report.activity,
     generated
   })

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { levelFor, recentDays, renderCard, PACKAGES } from './stats.mjs'
+import { levelFor, recentDays, renderCard, publicMergedPRs, PACKAGES } from './stats.mjs'
 
 const daysEndingAt = (last, counts = {}) =>
   Array.from({ length: 40 }, (_, index) => {
@@ -17,7 +17,7 @@ const card = (activity, overrides = {}) =>
     npmAllTime: 20,
     through: '2026-10-30',
     contributions: 30,
-    commits: 12,
+    publicPRs: 713,
     activity,
     generated: new Date('2026-11-01T00:00:00Z'),
     ...overrides
@@ -82,8 +82,80 @@ test('renderCard keeps the four headline numbers and the npm date', () => {
   assert.match(svg, />10<\/text>/)
   assert.match(svg, />20<\/text>/)
   assert.match(svg, />30<\/text>/)
-  assert.match(svg, />12<\/text>/)
+  assert.match(svg, />713<\/text>/)
   assert.match(svg, /through 2026-10-30/)
+})
+
+test('renderCard shows the four approved tiles with 13px labels and no commits', () => {
+  const svg = card(recentDays(daysEndingAt('2026-11-16')))
+  for (const label of [
+    'npm downloads',
+    '30 days · 12 packages',
+    'all-time · 12 packages',
+    'GitHub contributions',
+    'last 12 months',
+    'public PRs merged',
+    'lifetime'
+  ]) {
+    assert.ok(svg.includes(`>${label}</text>`), `missing tile label: ${label}`)
+  }
+  assert.equal((svg.match(/font-size="13"/g) ?? []).length, 8)
+  assert.doesNotMatch(svg, /commits/i)
+  assert.match(svg, /713 public PRs merged lifetime/)
+  assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 12 packages through 2026-10-30, 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
+})
+
+test('publicMergedPRs paginates, excludes private repos and dedupes by node id', async () => {
+  const pages = [
+    {
+      user: {
+        pullRequests: {
+          pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
+          nodes: [
+            { id: 'pr-1', repository: { isPrivate: false } },
+            { id: 'pr-private', repository: { isPrivate: true } }
+          ]
+        }
+      }
+    },
+    {
+      user: {
+        pullRequests: {
+          pageInfo: { hasNextPage: false, endCursor: null },
+          nodes: [
+            { id: 'pr-1', repository: { isPrivate: false } },
+            { id: 'pr-2', repository: { isPrivate: false } }
+          ]
+        }
+      }
+    }
+  ]
+  const calls = []
+  const count = await publicMergedPRs(async (query, variables) => {
+    calls.push({ query, variables })
+    return pages[calls.length - 1]
+  })
+  assert.equal(count, 2)
+  assert.deepEqual(calls.map((call) => call.variables), [{}, { after: 'cursor-1' }])
+  assert.match(calls[0].query, /pullRequests\(states: MERGED, first: 100, after: \$after\)/)
+})
+
+test('publicMergedPRs fails closed on incomplete or repeated pagination', async () => {
+  const badPages = [
+    { user: {} },
+    { user: { pullRequests: { pageInfo: { hasNextPage: true }, nodes: [{ id: 'x', repository: { isPrivate: false } }] } } },
+    { user: { pullRequests: { pageInfo: { hasNextPage: true, endCursor: 'again' }, nodes: [] } } },
+    { user: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{ id: 'x' }] } } }
+  ]
+  for (const response of badPages) {
+    await assert.rejects(publicMergedPRs(async () => response), /GitHub/)
+  }
+  const repeated = [
+    { user: { pullRequests: { pageInfo: { hasNextPage: true, endCursor: 'same' }, nodes: [{ id: 'x', repository: { isPrivate: false } }] } } },
+    { user: { pullRequests: { pageInfo: { hasNextPage: true, endCursor: 'same' }, nodes: [{ id: 'y', repository: { isPrivate: false } }] } } }
+  ]
+  let index = 0
+  await assert.rejects(publicMergedPRs(async () => repeated[index++]), /repeated a pagination cursor/)
 })
 
 test('renderCard labels npm totals with the tracked packages', () => {
