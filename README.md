@@ -22,8 +22,6 @@ Backend development, APIs, databases, authentication, and frontend applications.
 - [oc-templates](https://github.com/nathwn12/oc-templates) — Scaffolds an OpenCode v2 plugin with a dependency-free stdio MCP server.
 - [AIMP Discord Presence](https://github.com/nathwn12/aimp-discord-presence) — Shows the current AIMP track on Discord with artist, track, and album art.
 - [Potflix](https://github.com/nathwn12/potflix) — Shows the current PotPlayer title on Discord with matched artwork and episode details.
-- [Pear Slowed Reverb](https://github.com/nathwn12/pear-slowed-reverb) — Runs YouTube Music in a maintained Pear Desktop fork that ships its own builds.
-- [Slowburn](https://github.com/nathwn12/slowburn) — Slows tracks, adds reverb, and saves an A-B loop per song on Windows.
 - [bytefry](https://github.com/nathwn12/bytefry) — Deep-fries images locally on Windows with repeat JPEG crush, a bulge, and five filters.
 - [Vencord Bootstrap](https://github.com/nathwn12/vencord-bootstrap) — Installs and repairs Vencord from the official release with one PowerShell line.
 - [Arc Installer](https://github.com/nathwn12/arc-installer) — Installs and repairs the ARC icon theme on Windows 10 and 11.
