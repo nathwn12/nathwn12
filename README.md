@@ -13,18 +13,18 @@ I build agent tooling: MCP servers that give models a bounded way into a real br
 
 AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrieval-augmented memory (SQLite FTS5/BM25), prompt and context engineering, local open-weight models (Ollama, LM Studio, llama.cpp), and computer use. Languages: Python, C#, TypeScript, JavaScript, Rust, SQL. Backend: ASP.NET Core, .NET, REST, EF Core, MySQL/MariaDB, Redis, Docker, AWS, GitHub Actions.
 
-## Featured projects
+## Selected projects
 
-- **[Hand](https://github.com/nathwn12/hand)** — one MCP server for headless Chrome and the Windows desktop: 44 tools, one Rust binary, no pointer steal or focus change by default. Published on npm as `hand-mcp`.
-- **[Gladius](https://github.com/nathwn12/gladius)** — a 25-tool headless-browser MCP server driven directly over CDP: stable accessibility refs, layout assertions, a pinned hash-verified browser, no Node or Playwright in the runtime path.
-- **[Puppet](https://github.com/nathwn12/puppet)** — a 7-tool Windows desktop MCP server that revalidates one target per call, with no focus steal and deny-by-default clipboard writes.
-- **[oc-collections](https://github.com/nathwn12/oc-collections)** — the OpenCode package family: session telemetry, V1-to-V2 hook compatibility, setup tooling, MCP launchers, and a dependency-free stdio MCP scaffold.
+- [Hand](https://github.com/nathwn12/hand) — one MCP server for browser automation and Windows computer use: headless Chrome over CDP and native UI over UIA, 44 tools, one Rust binary, no pointer steal by default. Published on npm as `hand-mcp`.
+- [Gladius](https://github.com/nathwn12/gladius) — a 25-tool headless-browser MCP server driven directly over CDP: stable accessibility refs, layout assertions, a pinned hash-verified browser, no Node or Playwright in the runtime path.
+- [Puppet](https://github.com/nathwn12/puppet) — a 7-tool Windows desktop MCP server that revalidates one target per call, with no focus steal and deny-by-default clipboard writes.
+- [oc-collections](https://github.com/nathwn12/oc-collections) — the OpenCode package family: session telemetry, V1-to-V2 hook compatibility, setup tooling, MCP launchers, and a dependency-free stdio MCP scaffold.
 
 ## Open source
 
-I build and maintain these independently. **46,800+ npm installs across 13 packages** (December 2026):
+I build and maintain these independently — twelve packages I maintain. **46,800+ npm installs across 13 published packages** (December 2026):
 
-[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title) · [oc-discord-rpc](https://www.npmjs.com/package/oc-discord-rpc)
+[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nathwn12/nathwn12/stats/assets/stats.svg" alt="npm downloads for the last 30 days and all time, GitHub contributions for the last 12 months, lifetime public PRs merged, and daily contributions for the last 30 days" />
