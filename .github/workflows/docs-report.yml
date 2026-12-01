@@ -1,8 +1,5 @@
 name: docs-report
 
-# Phase-1 documentation gate. Rollout rule: report mode first, strict only
-# when the report is clean. The adoption report was clean (0 findings), so
-# this step runs --strict; revert to --report if a future report goes red.
 on:
   pull_request:
   push:
