@@ -197,3 +197,23 @@ test('README leads with Hand as a browser and Windows MCP server', async () => {
   assert.match(first, /CDP|DevTools Protocol/i, 'Hand must name its headless browser transport')
   assert.match(first, /UIA|UI Automation/i, 'Hand must name its native Windows UI transport')
 })
+
+test('README points to the live stats card instead of a static npm total', async () => {
+  const text = await readme()
+  assert.match(
+    text,
+    /https:\/\/raw\.githubusercontent\.com\/nathwn12\/nathwn12\/stats\/assets\/stats\.svg/,
+    'the live stats card must stay embedded in the README'
+  )
+  const section = text.slice(text.indexOf('## Open source'))
+  assert.match(
+    section,
+    /npm numbers[^.\n]*live stats card/i,
+    'the Open source section must name the live stats card as the source of current npm numbers'
+  )
+  assert.doesNotMatch(
+    text,
+    /[\d,]+(?:\.\d+)?[kKmM]?\+?\s+npm\s+(?:installs|downloads)\b/i,
+    'npm totals belong on the live card, not as a static figure in the README'
+  )
+})
