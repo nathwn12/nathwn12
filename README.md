@@ -24,9 +24,9 @@ AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrie
 
 ## Open source
 
-I build and maintain these independently — twelve packages I maintain. **46,800+ npm installs across 13 published packages** (December 2026):
+I build and maintain these independently — thirteen packages I maintain. **51,800+ npm installs across 13 published packages** (December 2026):
 
-[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title)
+[hand-mcp](https://www.npmjs.com/package/hand-mcp) · [gladius-mcp](https://www.npmjs.com/package/gladius-mcp) · [puppet-mcp](https://www.npmjs.com/package/puppet-mcp) · [@nathwn12/janua](https://www.npmjs.com/package/@nathwn12/janua) · [@nathwn12/oc-bifrost](https://www.npmjs.com/package/@nathwn12/oc-bifrost) · [oc-flight-deck](https://www.npmjs.com/package/oc-flight-deck) · [oc-harness-setup](https://www.npmjs.com/package/oc-harness-setup) · [oc-plugin-view](https://www.npmjs.com/package/oc-plugin-view) · [oc-talk](https://www.npmjs.com/package/oc-talk) · [oc-discord-rpc](https://www.npmjs.com/package/oc-discord-rpc) · [rea-shim](https://www.npmjs.com/package/rea-shim) · [oc-phone-link](https://www.npmjs.com/package/oc-phone-link) · [oc-title](https://www.npmjs.com/package/oc-title)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nathwn12/nathwn12/stats/assets/stats.svg" alt="npm downloads for the last 30 days and all time, GitHub contributions for the last 12 months, lifetime public PRs merged, and daily contributions for the last 30 days" />

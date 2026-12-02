@@ -90,8 +90,8 @@ test('renderCard shows the four approved tiles with 13px labels and no commits',
   const svg = card(recentDays(daysEndingAt('2026-11-16')))
   for (const label of [
     'npm downloads',
-    '30 days · 12 packages',
-    'all-time · 12 packages',
+    '30 days · 13 packages',
+    'all-time · 13 packages',
     'GitHub contributions',
     'last 12 months',
     'public PRs merged',
@@ -102,7 +102,7 @@ test('renderCard shows the four approved tiles with 13px labels and no commits',
   assert.equal((svg.match(/font-size="13"/g) ?? []).length, 8)
   assert.doesNotMatch(svg, /commits/i)
   assert.match(svg, /713 public PRs merged lifetime/)
-  assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 12 packages through 2026-10-30, 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
+  assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 13 packages through 2026-10-30, 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
 })
 
 test('publicMergedPRs paginates, excludes private repos and dedupes by node id', async () => {
@@ -173,9 +173,9 @@ const readme = () => readFile(new URL('../README.md', import.meta.url), 'utf8')
 
 test('README counts the published npm packages including hand-mcp', async () => {
   const text = await readme()
-  assert.match(text, /twelve packages I maintain/)
+  assert.match(text, /thirteen packages I maintain/)
   const links = [...text.matchAll(/npmjs\.com\/package\/([^)]+)/g)].map((match) => match[1])
-  assert.equal(PACKAGES.length, 12, 'the renderer must track twelve published packages')
+  assert.equal(PACKAGES.length, 13, 'the renderer must track thirteen published packages')
   assert.equal(links.length, PACKAGES.length, 'the README must list every package the renderer tracks')
   assert.ok(links.includes('hand-mcp'), 'hand-mcp must appear in the package list')
 })
