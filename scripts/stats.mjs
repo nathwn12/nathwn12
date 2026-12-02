@@ -20,6 +20,7 @@ export const PACKAGES = [
   'oc-talk',
   'rea-shim',
   'oc-phone-link',
+  'oc-discord-rpc',
   'oc-title'
 ]
 const NPM_RANGES = { week: 'last-week', month: 'last-month' }
