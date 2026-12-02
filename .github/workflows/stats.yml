@@ -1,8 +1,5 @@
 name: stats
 
-# Scheduled stats refresh. main is protected (enforce_admins), so a bot cannot open
-# a PR whose required checkup it can satisfy. Publish the card to the unprotected
-# `stats` branch instead; the README points at that branch's raw URL.
 on:
   schedule:
     - cron: '0 * * * *'
@@ -21,7 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # This job force-pushes the `stats` branch; it needs the checkout token.
           persist-credentials: true
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -55,8 +51,6 @@ jobs:
           fi
           git checkout --orphan stats
           git rm -rf --cached .
-          # The SVG is ignored on main; force-add it so the branch holds only that file.
           git add --force assets/stats.svg
           git commit -m "chore: publish the profile stats card"
-          # Bot-owned branch: force so each run publishes the latest render.
           git push --force origin stats
