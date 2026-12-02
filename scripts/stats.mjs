@@ -27,6 +27,10 @@ const NPM_RANGES = { week: 'last-week', month: 'last-month' }
 const DAY_MS = 86400000
 const isoDate = (date) => date.toISOString().slice(0, 10)
 const addDays = (date, days) => isoDate(new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS))
+const validIsoDay = (value) =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  isoDate(new Date(Date.parse(`${value}T00:00:00Z`))) === value
 const ACTIVITY_DAYS = 30
 
 const GROUND = '#0B0F14'
@@ -105,6 +109,19 @@ function npmFetch(url) {
   })
   npmQueue = request.catch(() => {})
   return request
+}
+
+export async function npmThroughDate(getJson = npmFetch) {
+  const body = await getJson('https://api.npmjs.org/downloads/point/last-day')
+  if (!body || typeof body !== 'object' || Array.isArray(body) ||
+      !validIsoDay(body.start) || body.start !== body.end ||
+      !Number.isSafeInteger(body.downloads) || body.downloads < 0) {
+    throw new Error('npm last-day response is invalid')
+  }
+  if (body.start > isoDate(new Date())) {
+    throw new Error(`npm last-day date ${body.start} is in the future`)
+  }
+  return body.start
 }
 
 export async function allTimeDownloads(pkg, through, getJson = npmFetch) {
@@ -334,7 +351,8 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
   const stamp = generated.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const summary =
     `${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
-    `${formatNumber(npmAllTime)} all-time npm downloads across ${PACKAGES.length} packages through ${through}, ` +
+    `${formatNumber(npmAllTime)} all-time npm downloads across ${PACKAGES.length} packages ` +
+    `through ${through} (latest npm-reported day; recent data may be incomplete), ` +
     `${formatNumber(contributions)} GitHub contributions in the last 12 months, ` +
     `${formatNumber(publicPRs)} public PRs merged lifetime; ` +
     `${activeDays} active days from ${activity[0].date} through ${activity.at(-1).date}`
@@ -360,7 +378,7 @@ ${stats}
 
 
 async function collect() {
-  const through = addDays(isoDate(new Date()), -3)
+  const through = await npmThroughDate()
   const npm = []
   for (const pkg of PACKAGES) npm.push(await npmDownloads(pkg, through))
   const activity = await githubActivity()

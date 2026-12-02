@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { levelFor, recentDays, renderCard, publicMergedPRs, PACKAGES } from './stats.mjs'
+import { allTimeDownloads, levelFor, recentDays, renderCard, publicMergedPRs, PACKAGES } from './stats.mjs'
+import * as stats from './stats.mjs'
 
 const daysEndingAt = (last, counts = {}) =>
   Array.from({ length: 40 }, (_, index) => {
@@ -102,7 +103,7 @@ test('renderCard shows the four approved tiles with 13px labels and no commits',
   assert.equal((svg.match(/font-size="13"/g) ?? []).length, 8)
   assert.doesNotMatch(svg, /commits/i)
   assert.match(svg, /713 public PRs merged lifetime/)
-  assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 13 packages through 2026-10-30, 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
+  assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 13 packages through 2026-10-30 \(latest npm-reported day; recent data may be incomplete\), 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
 })
 
 test('publicMergedPRs paginates, excludes private repos and dedupes by node id', async () => {
@@ -216,4 +217,133 @@ test('README points to the live stats card instead of a static npm total', async
     /[\d,]+(?:\.\d+)?[kKmM]?\+?\s+npm\s+(?:installs|downloads)\b/i,
     'npm totals belong on the live card, not as a static figure in the README'
   )
+})
+
+const CREATED = '2025-11-30'
+const LAST_DAY = '2026-11-30'
+const DAY_MS = 86400000
+const HISTORY_TOTALS = [2000, 15000, 3200, 2600, 2400, 2800, 2200, 3000, 3400, 2600, 2500, 2700, 2418]
+const LAST_DAY_TOTALS = [180, 3465, 150, 120, 110, 130, 90, 140, 160, 120, 100, 110, 183]
+
+const daysFrom = (start, end) => {
+  const result = []
+  for (let date = start; date <= end; date = new Date(Date.parse(date + 'T00:00:00Z') + DAY_MS).toISOString().slice(0, 10)) {
+    result.push(date)
+  }
+  return result
+}
+
+function npmFixture({ backfilled = true } = {}) {
+  const calls = []
+  const responses = []
+  const counts = new Map()
+  const history = daysFrom(CREATED, '2026-11-29')
+  PACKAGES.forEach((pkg, index) => {
+    const base = Math.floor(HISTORY_TOTALS[index] / history.length)
+    let remainder = HISTORY_TOTALS[index] - base * history.length
+    for (const date of history) {
+      const value = remainder > 0 ? base + 1 : base
+      if (remainder > 0) remainder -= 1
+      counts.set(pkg + '|' + date, value)
+    }
+    counts.set(pkg + '|' + LAST_DAY, backfilled ? LAST_DAY_TOTALS[index] : 0)
+  })
+  const getJson = async (url) => {
+    calls.push(url)
+    if (url === 'https://api.npmjs.org/downloads/point/last-day') {
+      return { start: LAST_DAY, end: LAST_DAY, downloads: 5058 }
+    }
+    const metadata = /^https:\/\/registry\.npmjs\.org\/(.+)$/.exec(url)
+    if (metadata) {
+      const pkg = decodeURIComponent(metadata[1])
+      return { name: pkg, time: { created: CREATED + 'T00:00:00.000Z' }, maintainers: [{ name: 'nathwn12' }] }
+    }
+    const range = /^https:\/\/api\.npmjs\.org\/downloads\/point\/(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})\/(.+)$/.exec(url)
+    if (!range) throw new Error('unexpected npm URL: ' + url)
+    const [, start, end, encoded] = range
+    const pkg = decodeURIComponent(encoded)
+    const downloads = daysFrom(start, end).reduce((sum, date) => sum + (counts.get(pkg + '|' + date) ?? 0), 0)
+    const body = { package: pkg, start, end, downloads }
+    responses.push(body)
+    return body
+  }
+  return { getJson, calls, responses }
+}
+
+test('allTimeDownloads reproduces the npm-reported lifetime totals on both sides of the boundary', async () => {
+  const before = npmFixture()
+  let throughNov29 = 0
+  for (const pkg of PACKAGES) throughNov29 += await allTimeDownloads(pkg, '2026-11-29', before.getJson)
+  assert.equal(throughNov29, 46818)
+  const after = npmFixture()
+  let throughNov30 = 0
+  for (const pkg of PACKAGES) throughNov30 += await allTimeDownloads(pkg, LAST_DAY, after.getJson)
+  assert.equal(throughNov30, 51876)
+  assert.equal(throughNov30 - throughNov29, 5058)
+})
+
+test('allTimeDownloads uses inclusive bounded windows that neither drop nor double count a day', async () => {
+  const { getJson, calls, responses } = npmFixture()
+  const total = await allTimeDownloads(PACKAGES[0], LAST_DAY, getJson)
+  assert.equal(total, 2180)
+  assert.deepEqual(
+    calls.filter((url) => url.includes('/downloads/point/')).map((url) => url.match(/\/point\/([^/]+)\//)[1]),
+    [CREATED + ':2026-11-29', '2026-11-30:2026-11-30']
+  )
+  assert.deepEqual(responses.map((body) => body.downloads), [2000, 180])
+  const days = responses.flatMap(({ start, end }) => daysFrom(start, end))
+  assert.equal(days.length, 366)
+  assert.equal(new Set(days).size, 366)
+  assert.equal(days[0], CREATED)
+  assert.equal(days.at(-1), LAST_DAY)
+})
+
+test('allTimeDownloads treats a zero newest bucket as provisional and re-aggregates from creation after backfill', async () => {
+  const provisional = npmFixture({ backfilled: false })
+  let before = 0
+  for (const pkg of PACKAGES) before += await allTimeDownloads(pkg, LAST_DAY, provisional.getJson)
+  assert.equal(before, 46818)
+  assert.ok(provisional.responses.some((body) => body.start === LAST_DAY && body.downloads === 0))
+
+  const backfilled = npmFixture()
+  let after = 0
+  for (const pkg of PACKAGES) after += await allTimeDownloads(pkg, LAST_DAY, backfilled.getJson)
+  assert.equal(after, 51876)
+  const firstRange = backfilled.calls.find((url) => url.includes('/downloads/point/'))
+  assert.match(firstRange, new RegExp('/point/' + CREATED + ':2026-11-29/'))
+  assert.ok(backfilled.calls.some((url) => url.includes('/point/2026-11-30:2026-11-30/')))
+})
+
+test('npmThroughDate resolves the cutoff from the global npm last-day endpoint', async () => {
+  const { getJson, calls } = npmFixture()
+  assert.equal(await stats.npmThroughDate(getJson), LAST_DAY)
+  assert.deepEqual(calls, ['https://api.npmjs.org/downloads/point/last-day'])
+})
+
+test('npmThroughDate rejects malformed or unavailable last-day responses', async () => {
+  const malformed = [
+    null,
+    [],
+    {},
+    { start: '2026-11-29', end: LAST_DAY, downloads: 5058 },
+    { start: LAST_DAY, end: '2026-12-01', downloads: 5058 },
+    { start: '2026-02-30', end: '2026-02-30', downloads: 5058 },
+    { start: LAST_DAY, end: LAST_DAY, downloads: -1 },
+    { start: LAST_DAY, end: LAST_DAY, downloads: 1.5 },
+    { start: '9999-12-31', end: '9999-12-31', downloads: 1 }
+  ]
+  for (const body of malformed) {
+    await assert.rejects(stats.npmThroughDate(async () => body), /npm last-day/)
+  }
+  await assert.rejects(stats.npmThroughDate(async () => { throw new Error('npm offline') }), /npm offline/)
+})
+
+test('renderCard states the latest npm-reported day and provisional data in accessible text', () => {
+  const svg = card(recentDays(daysEndingAt('2026-11-16')), { through: LAST_DAY })
+  assert.match(svg, /through 2026-11-30/)
+  const aria = svg.match(/aria-label="([^"]+)"/)[1]
+  const title = svg.match(/<svg[^>]*>\s*<title>([^<]+)<\/title>/)[1]
+  assert.equal(title, aria)
+  assert.match(aria, /through 2026-11-30 \(latest npm-reported day; recent data may be incomplete\)/)
+  assert.equal((svg.match(/<title>/g) ?? []).length, 31)
 })
