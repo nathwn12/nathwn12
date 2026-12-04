@@ -17,7 +17,7 @@ AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrie
 
 ## Selected projects
 
-- [Hand](https://github.com/nathwn12/hand) — one MCP server for browser automation and Windows computer use: headless Chrome over CDP and native UI over UIA, 44 tools, one Rust binary, no pointer steal by default. Published on npm as `hand-mcp`.
+- [Hand](https://github.com/nathwn12/hand) — one MCP server for browser automation and Windows computer use: headless Chrome over CDP and native UI over UIA, browser and desktop tools in one Rust binary, no pointer steal by default. Published on npm as `hand-mcp`.
 - [Gladius](https://github.com/nathwn12/gladius) — a 25-tool headless-browser MCP server driven directly over CDP: stable accessibility refs, layout assertions, a pinned hash-verified browser, no Node or Playwright in the runtime path.
 - [Puppet](https://github.com/nathwn12/puppet) — a 7-tool Windows desktop MCP server that revalidates one target per call, with no focus steal and deny-by-default clipboard writes.
 - [oc-collections](https://github.com/nathwn12/oc-collections) — the OpenCode package family: session telemetry, V1-to-V2 hook compatibility, setup tooling, MCP launchers, and a dependency-free stdio MCP scaffold.
