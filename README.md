@@ -18,9 +18,25 @@ AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrie
 ## Selected projects
 
 - [Hand](https://github.com/nathwn12/hand) — one MCP server for browser automation and Windows computer use: headless Chrome over CDP and native UI over UIA, browser and desktop tools in one Rust binary, no pointer steal by default. Published on npm as `hand-mcp`.
-- [Gladius](https://github.com/nathwn12/gladius) — a 25-tool headless-browser MCP server driven directly over CDP: stable accessibility refs, layout assertions, a pinned hash-verified browser, no Node or Playwright in the runtime path.
-- [Puppet](https://github.com/nathwn12/puppet) — a 7-tool Windows desktop MCP server that revalidates one target per call, with no focus steal and deny-by-default clipboard writes.
-- [oc-collections](https://github.com/nathwn12/oc-collections) — the OpenCode package family: session telemetry, V1-to-V2 hook compatibility, setup tooling, MCP launchers, and a dependency-free stdio MCP scaffold.
+- [Gladius](https://github.com/nathwn12/gladius) — a headless-browser MCP server driven over CDP to test, screenshot, and check layout, with no Node or Playwright in the runtime path.
+- [Puppet](https://github.com/nathwn12/puppet) — a Windows desktop MCP server to drive Windows apps over MCP without stealing focus or moving the pointer: screenshot, windows, input, and cursor.
+- [oc-collections](https://github.com/nathwn12/oc-collections) — ten OpenCode packages that install one at a time: the janua MCP server, the oc-bifrost, oc-discord-rpc, oc-flight-deck, oc-phone-link, oc-plugin-view, oc-talk and oc-title plugins, the oc-harness-setup CLI, and the rea-shim MCP launcher.
+
+## More projects
+
+- [oc-templates](https://github.com/nathwn12/oc-templates) — a scaffold for an OpenCode plugin that is also a dependency-free stdio MCP server in one package.
+- [potflix](https://github.com/nathwn12/potflix) — show what PotPlayer is playing on your Discord profile, with matched artwork and episode details.
+- [my-chromium-extensions](https://github.com/nathwn12/my-chromium-extensions) — normalize per-site loudness, slow playback with reverb, and report Crunchyroll and YouTube Music presence in Chrome and Brave.
+- [slowburn](https://github.com/nathwn12/slowburn) — slow tracks, add reverb, and save an A-B loop per song on Windows (archived).
+- [pear-slowed-reverb](https://github.com/nathwn12/pear-slowed-reverb) — a maintained Pear Desktop fork for YouTube Music on Windows that ships its own builds (fork, archived).
+- [my-monkey-scripts](https://github.com/nathwn12/my-monkey-scripts) — my daily-driver Tampermonkey userscripts, plain JavaScript.
+- [bytefry](https://github.com/nathwn12/bytefry) — deep-fry images locally on Windows with repeat JPEG crush, a bulge, and five filters.
+- [arc-installer](https://github.com/nathwn12/arc-installer) — install, remove, and repair the ARC icon theme on Windows 10 and 11.
+- [spotify-playlist-to-youtube](https://github.com/nathwn12/spotify-playlist-to-youtube) — copy a public Spotify playlist into YouTube Music without an API key.
+- [vencord-bootstrap](https://github.com/nathwn12/vencord-bootstrap) — install and repair Vencord from the official upstream release with one PowerShell line (fork).
+- [aimp-discord-presence](https://github.com/nathwn12/aimp-discord-presence) — show AIMP playback as Discord Rich Presence with artist, track, and album art (fork).
+
+Five more stay private and unlinked: a lean C++ FPS overlay on ETW capture, a per-site loudness normalizer for Chrome, an OpenCode setup backup, a resume generator, and an AnyDesk ID resetter.
 
 ## Open source
 
