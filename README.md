@@ -24,7 +24,6 @@ AI agents, agentic workflows, tool calling, Model Context Protocol (MCP), retrie
 
 ## More projects
 
-- [oc-templates](https://github.com/nathwn12/oc-templates) — a scaffold for an OpenCode plugin that is also a dependency-free stdio MCP server in one package.
 - [potflix](https://github.com/nathwn12/potflix) — show what PotPlayer is playing on your Discord profile, with matched artwork and episode details.
 - [my-chromium-extensions](https://github.com/nathwn12/my-chromium-extensions) — normalize per-site loudness, slow playback with reverb, and report Crunchyroll and YouTube Music presence in Chrome and Brave.
 - [slowburn](https://github.com/nathwn12/slowburn) — slow tracks, add reverb, and save an A-B loop per song on Windows (archived).
