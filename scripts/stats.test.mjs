@@ -172,51 +172,14 @@ test('renderCard rejects an activity list that is not 30 days', () => {
 
 const readme = () => readFile(new URL('../README.md', import.meta.url), 'utf8')
 
-test('README counts the published npm packages including hand-mcp', async () => {
-  const text = await readme()
-  assert.match(text, /thirteen packages I maintain/)
-  const links = [...text.matchAll(/npmjs\.com\/package\/([^)]+)/g)].map((match) => match[1])
+test('renderer tracks thirteen published packages including hand-mcp', () => {
   assert.equal(PACKAGES.length, 13, 'the renderer must track thirteen published packages')
-  assert.equal(links.length, PACKAGES.length, 'the README must list every package the renderer tracks')
-  assert.ok(links.includes('hand-mcp'), 'hand-mcp must appear in the package list')
+  assert.ok(PACKAGES.includes('hand-mcp'), 'hand-mcp must be tracked by the renderer')
 })
 
-test('README leads with Hand as a browser and Windows MCP server', async () => {
+test('README stays intentionally blank', async () => {
   const text = await readme()
-  const section = text.slice(text.indexOf('## Selected projects'), text.indexOf('## Open source'))
-  const first = section.split('\n').find((line) => line.startsWith('- '))
-
-  assert.ok(first, 'the Selected projects section must list a project')
-  assert.match(
-    first,
-    /^- \[Hand\]\(https:\/\/github\.com\/nathwn12\/hand\)\s/,
-    'Hand must lead the list with its correct project link'
-  )
-  assert.match(first, /browser automation/i, 'Hand must describe browser automation')
-  assert.match(first, /windows computer use/i, 'Hand must describe Windows computer use')
-  assert.match(first, /MCP server/i, 'Hand must identify as an MCP server')
-  assert.match(first, /CDP|DevTools Protocol/i, 'Hand must name its headless browser transport')
-  assert.match(first, /UIA|UI Automation/i, 'Hand must name its native Windows UI transport')
-})
-
-test('README points to the live stats card instead of a static npm total', async () => {
-  const text = await readme()
-  assert.match(
-    text,
-    /https:\/\/raw\.githubusercontent\.com\/nathwn12\/nathwn12\/stats\/assets\/stats\.svg/,
-    'the live stats card must stay embedded in the README'
-  )
-  const section = text.slice(text.indexOf('## Open source'))
-  assert.match(
-    section,
-    /npm numbers[^.\n]*live stats card/i,
-    'the Open source section must name the live stats card as the source of current npm numbers'
-  )
-  assert.doesNotMatch(
-    text,
-    /[\d,]+(?:\.\d+)?[kKmM]?\+?\s+npm\s+(?:installs|downloads)\b/i,
-    'npm totals belong on the live card, not as a static figure in the README'
-  )
+  assert.equal(text.trim(), '', 'the profile README is intentionally blank; update this test if content returns')
 })
 
 const CREATED = '2025-11-30'
