@@ -7,8 +7,6 @@
 
 MCP servers that give models a bounded way into a real browser and the Windows desktop; OpenCode plugins that make the agent loop observable. Three years of production C#/.NET backend work before this — payments, auth, query performance — so I care about contracts, failure modes and evidence over demos.
 
-**Open to AI Engineer / Agentic Engineer / Forward Deployed Engineer roles — remote, Philippines (UTC+8).**
-
 [Portfolio](https://nathwn12.github.io/) · [Resume](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-Resume.pdf) · [CV](https://nathwn12.github.io/Nathaniel-Nikolai-Ladero-CV.pdf) · [LinkedIn](https://www.linkedin.com/in/nathaniel-nikolai-l-184181261/) · [npm](https://www.npmjs.com/~nathwn12) · [Email](mailto:nathanielnikolai.ladero@gmail.com)
 
 ## What I work with
