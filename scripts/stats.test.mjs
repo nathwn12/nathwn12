@@ -81,20 +81,20 @@ test('renderCard keeps the four headline numbers and the npm date', () => {
   assert.match(svg, /through 2026-10-30/)
 })
 
-test('renderCard shows the four approved tiles with 13px labels and no commits', () => {
+test('renderCard shows the four approved tiles with 11px labels and no commits', () => {
   const svg = card(recentDays(daysEndingAt('2026-11-16')))
   for (const label of [
-    'npm downloads',
-    '30 days · 13 packages',
-    'all-time · 13 packages',
-    'GitHub contributions',
-    'last 12 months',
-    'public PRs merged',
-    'lifetime'
+    'npm downloads · 30 days',
+    'npm · all-time',
+    'GitHub contributions · 12 mo',
+    'PRs merged · lifetime'
   ]) {
     assert.ok(svg.includes(`>${label}</text>`), `missing tile label: ${label}`)
   }
-  assert.equal((svg.match(/font-size="13"/g) ?? []).length, 8)
+  assert.match(svg, />terrain<\/text>/)
+  assert.doesNotMatch(svg, /nathwn12 — terrain/)
+  assert.equal((svg.match(/font-size="11"/g) ?? []).length, 4)
+  assert.equal((svg.match(/font-size="27"/g) ?? []).length, 4)
   assert.doesNotMatch(svg, /commits/i)
   assert.match(svg, /713 public PRs merged lifetime/)
   assert.match(svg, /aria-label="10 npm package downloads in the last 30 days, 20 all-time npm downloads across 13 packages through 2026-10-30 \(latest npm-reported day; recent data may be incomplete\), 30 GitHub contributions in the last 12 months, 713 public PRs merged lifetime; 0 active days from 2026-10-18 through 2026-11-16"/)
@@ -155,9 +155,10 @@ test('publicMergedPRs fails closed on incomplete or repeated pagination', async 
 
 test('renderCard labels npm totals with the tracked packages', () => {
   const svg = card(recentDays(daysEndingAt('2026-11-16')))
-  assert.match(svg, new RegExp('30 days · ' + PACKAGES.length + ' packages'))
-  assert.match(svg, new RegExp('all-time · ' + PACKAGES.length + ' packages'))
+  assert.match(svg, />npm downloads · 30 days<\/text>/)
+  assert.match(svg, />npm · all-time<\/text>/)
   assert.match(svg, new RegExp('across ' + PACKAGES.length + ' packages through 2026-10-30'))
+  assert.match(svg, /npm through Oct 30 · avg 0\/day · 0 active days · survey: github \+ npm/)
 })
 
 test('renderCard rejects an activity list that is not 30 days', () => {

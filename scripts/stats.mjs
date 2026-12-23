@@ -324,7 +324,6 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
     const date = new Date(`${iso}T00:00:00Z`)
     return `${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${date.getUTCDate()}`
   }
-  const stamp = generated.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const stampShort = generated.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase()
   const summary =
     `${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
@@ -359,19 +358,18 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
     .join(' L')
 
   const tiles = [
-    { top: 'npm downloads', bottom: `30 days · ${PACKAGES.length} packages`, value: formatNumber(npmMonth) },
-    { top: 'npm downloads', bottom: `all-time · ${PACKAGES.length} packages`, value: formatNumber(npmAllTime) },
-    { top: 'GitHub contributions', bottom: 'last 12 months', value: formatNumber(contributions) },
-    { top: 'public PRs merged', bottom: 'lifetime', value: formatNumber(publicPRs) }
+    { label: 'npm downloads · 30 days', value: formatNumber(npmMonth) },
+    { label: 'npm · all-time', value: formatNumber(npmAllTime) },
+    { label: 'GitHub contributions · 12 mo', value: formatNumber(contributions) },
+    { label: 'PRs merged · lifetime', value: formatNumber(publicPRs) }
   ]
   const tileText = tiles
     .map((tile, i) => {
       const x = i % 2 === 0 ? 36 : 238
-      const y = i < 2 ? 84 : 150
+      const y = i < 2 ? 92 : 162
       return [
-        text(x, y, 13, tile.top, { fill: MAUVE, font: MONO }),
-        text(x, y + 15, 13, tile.bottom, { fill: MAUVE, font: MONO }),
-        text(x, y + 42, 25, tile.value, { weight: 700, font: MONO })
+        text(x, y, 11, tile.label, { fill: MAUVE, font: MONO }),
+        text(x, y + 30, 27, tile.value, { weight: 700, font: MONO })
       ].join('\n')
     })
     .join('\n')
@@ -388,12 +386,11 @@ ${inner}
   <circle cx="${CX}" cy="${CY}" r="3" fill="${ACCENT}"/>
   <circle cx="${CX}" cy="${CY}" r="3" fill="none" stroke="${ACCENT}" stroke-width="1.5"><animate attributeName="r" values="3;13" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.6s" repeatCount="indefinite"/></circle>
 ${text(CX + 16, CY - 14, 12.5, `peak ${formatNumber(peakDay.value)} contributions · ${dayLabel(peakDay.date)}`, { weight: 700, font: MONO })}
-${text(36, 48, 16, `${USER} — terrain`, { weight: 700 })}
-${text(W - 32, 48, 12, stamp, { anchor: 'end', fill: MAUVE })}
+${text(36, 48, 16, 'terrain', { weight: 700 })}
 ${tileText}
   <path d="M${profile}" fill="none" stroke="${LINE2}" stroke-width="2" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="3s" repeatCount="indefinite"/></path>
 ${text(W - 36, 192, 11.5, `daily contributions · ${dayLabel(activity.at(-1).date)}`, { anchor: 'end', fill: MAUVE, font: MONO })}
-${text(36, 228, 12, `${stampShort} · npm through ${through} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
+${text(36, 228, 12, `${stampShort} · npm through ${dayLabel(through)} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
   <defs><filter id="gr20"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.8;1.1;0.9;1.15;0.8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="seed" values="7;19;42;7" dur="0.9s" repeatCount="indefinite"/></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.66 0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0.028 0"/></filter></defs>
   <rect width="1030" height="240" filter="url(#gr20)"/>
 </svg>
