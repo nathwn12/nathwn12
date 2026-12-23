@@ -33,9 +33,13 @@ const validIsoDay = (value) =>
   isoDate(new Date(Date.parse(`${value}T00:00:00Z`))) === value
 const ACTIVITY_DAYS = 30
 
-const GROUND = '#0B0F14'
-const BONE = '#E8EDF2'
-const ACCENT = '#4DD4E8'
+const GROUND = '#0E0A0B'
+const BONE = '#F3E3E0'
+const ACCENT = '#F9726E'
+const LINE = '#46343B'
+const LINE2 = '#693A43'
+const MAUVE = '#B99FA3'
+const MONO = "ui-monospace, 'Cascadia Mono', Consolas, monospace"
 const ACTIVITY_LEVELS = ['#1c3039', '#23606b', '#3293a2', ACCENT]
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 
@@ -302,9 +306,10 @@ export function levelFor(days) {
 function text(x, y, size, content, options = {}) {
   const anchor = options.anchor ? ` text-anchor="${options.anchor}"` : ''
   const weight = options.weight ? ` font-weight="${options.weight}"` : ''
+  const ls = options.ls ? ` letter-spacing="${options.ls}"` : ''
   return (
-    `  <text x="${x}" y="${y}"${anchor}${weight} font-family="${FONT}" ` +
-    `font-size="${size}" fill="${BONE}">${esc(content)}</text>`
+    `  <text x="${x}" y="${y}"${anchor}${weight}${ls} font-family="${options.font ?? FONT}" ` +
+    `font-size="${size}" fill="${options.fill ?? BONE}">${esc(content)}</text>`
   )
 }
 
@@ -312,43 +317,15 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
   if (!Array.isArray(activity) || activity.length !== ACTIVITY_DAYS) {
     throw new Error(`expected ${ACTIVITY_DAYS} activity days, got ${Array.isArray(activity) ? activity.length : 'none'}`)
   }
-  const level = levelFor(activity)
   const activeDays = activity.filter((day) => day.value > 0).length
-  const cells = activity
-    .map((day, index) => {
-      const x = round(CHART_X + (index % ACTIVITY_COLUMNS) * CELL_STEP_X)
-      const y = GRID_Y + Math.floor(index / ACTIVITY_COLUMNS) * CELL_STEP_Y
-      return (
-        `    <rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" fill="${ACTIVITY_LEVELS[level(day.value)]}">` +
-        `<title>${esc(day.date)}: ${formatNumber(day.value)} contributions</title></rect>`
-      )
-    })
-    .join('\n')
-
-  const numbers = [
-    { top: 'npm downloads', bottom: `30 days · ${PACKAGES.length} packages`, value: formatNumber(npmMonth) },
-    { top: 'npm downloads', bottom: `all-time · ${PACKAGES.length} packages`, value: formatNumber(npmAllTime) },
-    { top: 'GitHub contributions', bottom: 'last 12 months', value: formatNumber(contributions) },
-    { top: 'public PRs merged', bottom: 'lifetime', value: formatNumber(publicPRs) }
-  ]
-  const room = COLUMN_W - COLUMN_GAP
-  const widest = numbers.map(({ value }) => value).reduce((a, b) => (b.length > a.length ? b : a))
-  const digits = (widest.match(/\d/g) ?? []).length
-  const commas = widest.length - digits
-  const estimated = NUMBER_SIZE * (0.52 * digits + 0.28 * commas)
-  const numberSize =
-    estimated <= room ? NUMBER_SIZE : Math.max(24, Math.floor((NUMBER_SIZE * room) / estimated))
-  const stats = numbers
-    .map(({ top, bottom, value }, index) =>
-      [
-        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 60, 13, top, { weight: 400 }),
-        text(RIGHT_X + index * COLUMN_W, NUMBER_Y - 44, 13, bottom, { weight: 400 }),
-        text(RIGHT_X + index * COLUMN_W, NUMBER_Y, numberSize, value, { weight: 600 })
-      ].join('\n')
-    )
-    .join('\n')
-
+  const peakDay = activity.reduce((best, day) => (day.value > best.value ? day : best), activity[0])
+  const avg = Math.round(activity.reduce((sum, day) => sum + day.value, 0) / activity.length)
+  const dayLabel = (iso) => {
+    const date = new Date(`${iso}T00:00:00Z`)
+    return `${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${date.getUTCDate()}`
+  }
   const stamp = generated.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const stampShort = generated.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase()
   const summary =
     `${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
     `${formatNumber(npmAllTime)} all-time npm downloads across ${PACKAGES.length} packages ` +
@@ -357,25 +334,71 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
     `${formatNumber(publicPRs)} public PRs merged lifetime; ` +
     `${activeDays} active days from ${activity[0].date} through ${activity.at(-1).date}`
 
+  // Topographic (design 20): contour rings breathe counter-phase around the peak summit.
+  const CX = 745
+  const CY = 118
+  const ringPath = (k, r) => {
+    const pts = []
+    for (let j = 0; j < 28; j++) {
+      const a = (2 * Math.PI * j) / 28
+      const wob = r * (1 + 0.09 * Math.sin(a * 3 + k * 1.7) + 0.05 * Math.sin(a * 5 + k))
+      pts.push(`${Math.round(wob * Math.cos(a))},${Math.round(wob * 0.62 * Math.sin(a))}`)
+    }
+    const head = `fill="none" stroke="${LINE}" stroke-width="${k === 5 ? '1.4' : '1.2'}"`
+    return k === 5
+      ? `      <path d="M${pts.join(' L')} Z" ${head} stroke-dasharray="7 6"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="7s" repeatCount="indefinite"/></path>`
+      : `      <path d="M${pts.join(' L')} Z" ${head}/>`
+  }
+  const radii = [16, 30, 46, 64, 84, 105]
+  const outer = radii.map((r, k) => (k >= 3 ? ringPath(k, r) : null)).filter(Boolean).join('\n')
+  const inner = radii.map((r, k) => (k < 3 ? ringPath(k, r) : null)).filter(Boolean).join('\n')
+
+  const vmax = Math.max(...activity.map((day) => day.value), 1)
+  const profile = activity
+    .map((day, i) => `${round(36 + (958 * i) / (activity.length - 1))},${round(216 - (day.value / vmax) * 18)}`)
+    .join(' L')
+
+  const tiles = [
+    { top: 'npm downloads', bottom: `30 days · ${PACKAGES.length} packages`, value: formatNumber(npmMonth) },
+    { top: 'npm downloads', bottom: `all-time · ${PACKAGES.length} packages`, value: formatNumber(npmAllTime) },
+    { top: 'GitHub contributions', bottom: 'last 12 months', value: formatNumber(contributions) },
+    { top: 'public PRs merged', bottom: 'lifetime', value: formatNumber(publicPRs) }
+  ]
+  const tileText = tiles
+    .map((tile, i) => {
+      const x = i % 2 === 0 ? 36 : 238
+      const y = i < 2 ? 84 : 150
+      return [
+        text(x, y, 13, tile.top, { fill: MAUVE, font: MONO }),
+        text(x, y + 15, 13, tile.bottom, { fill: MAUVE, font: MONO }),
+        text(x, y + 42, 25, tile.value, { weight: 700, font: MONO })
+      ].join('\n')
+    })
+    .join('\n')
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}">
   <title>${esc(summary)}</title>
   <rect width="${W}" height="${H}" fill="${GROUND}"/>
-  <rect x="${PAD}" y="${RULE_Y}" width="${W - PAD * 2}" height="1" fill="${BONE}"/>
-${text(PAD, 44, 16, USER, { weight: 600 })}
-${text(W - PAD, 44, 12, stamp, { anchor: 'end' })}
-  <g aria-label="Daily GitHub contributions for the last 30 days">
-${cells}
-  </g>
-${text(CHART_X, 105, 12, 'recent activity · last 30 days')}
-${text(CHART_X, 190, 12, `${activeDays} active days`)}
-${text(CHART_X, 212, 10, 'earlier')}
-${text(CHART_X + CHART_W, 212, 10, 'recent', { anchor: 'end' })}
-${text(RIGHT_X + COLUMN_W, 196, 10, `through ${through}`)}
-${stats}
+  <g transform="translate(${CX} ${CY})"><g><animateTransform attributeName="transform" type="scale" values="1;1.03;1" keyTimes="0;0.5;1" dur="7s" repeatCount="indefinite"/>
+${outer}
+  </g><g><animateTransform attributeName="transform" type="scale" values="1.025;0.99;1.025" keyTimes="0;0.5;1" dur="7s" begin="-3.5s" repeatCount="indefinite"/>
+${inner}
+  </g></g>
+  <path d="M${CX - 8} ${CY} L${CX} ${CY - 10} L${CX + 8} ${CY} Z" fill="${BONE}"/>
+  <circle cx="${CX}" cy="${CY}" r="3" fill="${ACCENT}"/>
+  <circle cx="${CX}" cy="${CY}" r="3" fill="none" stroke="${ACCENT}" stroke-width="1.5"><animate attributeName="r" values="3;13" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.6s" repeatCount="indefinite"/></circle>
+${text(CX + 16, CY - 14, 12.5, `peak ${formatNumber(peakDay.value)} contributions · ${dayLabel(peakDay.date)}`, { weight: 700, font: MONO })}
+${text(36, 48, 16, `${USER} — terrain`, { weight: 700 })}
+${text(W - 32, 48, 12, stamp, { anchor: 'end', fill: MAUVE })}
+${tileText}
+  <path d="M${profile}" fill="none" stroke="${LINE2}" stroke-width="2" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="3s" repeatCount="indefinite"/></path>
+${text(W - 36, 192, 11.5, `daily contributions · ${dayLabel(activity.at(-1).date)}`, { anchor: 'end', fill: MAUVE, font: MONO })}
+${text(36, 228, 12, `${stampShort} · npm through ${through} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
+  <defs><filter id="gr20"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.8;1.1;0.9;1.15;0.8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="seed" values="7;19;42;7" dur="0.9s" repeatCount="indefinite"/></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.66 0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0.028 0"/></filter></defs>
+  <rect width="1030" height="240" filter="url(#gr20)"/>
 </svg>
 `
 }
-
 
 async function collect() {
   const through = await npmThroughDate()

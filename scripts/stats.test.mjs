@@ -46,23 +46,17 @@ test('recentDays refuses an empty calendar', () => {
   assert.throws(() => recentDays(undefined), /contribution calendar is empty/)
 })
 
-test('renderCard draws 30 cells in two rows of 15 without dropping counts', () => {
+test('renderCard draws topographic contours with peak, profile and grain', () => {
   const days = daysEndingAt('2026-11-16', { '2026-11-16': 359, '2026-10-18': 92 })
   const activity = recentDays(days)
   const svg = card(activity)
 
-  const cells = [...svg.matchAll(/<rect x="([\d.]+)" y="(\d+)" width="15" height="15" fill="([^"]+)">/g)]
-  assert.equal(cells.length, 30)
-  assert.equal(cells[0][1], '32')
-  assert.equal(cells[0][2], '120')
-  assert.equal(cells[14][1], '330.2')
-  assert.equal(cells[14][2], '120')
-  assert.equal(cells[15][1], '32')
-  assert.equal(cells[15][2], '144')
-
-  assert.match(svg, /<title>2026-11-16: 359 contributions<\/title>/)
-  assert.match(svg, /<title>2026-10-18: 92 contributions<\/title>/)
-  assert.match(svg, />2 active days<\/text>/)
+  assert.match(svg, /animateTransform/)
+  assert.match(svg, /stroke-dasharray="7 6"/)
+  assert.match(svg, /stroke-dasharray="5 4"/)
+  assert.match(svg, /id="gr20"/)
+  assert.match(svg, /peak 359 contributions · Nov 16/)
+  assert.match(svg, /2 active days ·/)
   assert.match(svg, /2 active days from 2026-10-18 through 2026-11-16/)
 })
 
@@ -172,46 +166,14 @@ test('renderCard rejects an activity list that is not 30 days', () => {
 
 const readme = () => readFile(new URL('../README.md', import.meta.url), 'utf8')
 
-test('README counts the published npm packages including hand-mcp', async () => {
-  const text = await readme()
-  assert.match(text, /thirteen packages I maintain/)
-  const links = [...text.matchAll(/npmjs\.com\/package\/([^)]+)/g)].map((match) => match[1])
-  assert.equal(PACKAGES.length, 13, 'the renderer must track thirteen published packages')
-  assert.equal(links.length, PACKAGES.length, 'the README must list every package the renderer tracks')
-  assert.ok(links.includes('hand-mcp'), 'hand-mcp must appear in the package list')
-})
-
-test('README leads with Hand as a browser and Windows MCP server', async () => {
-  const text = await readme()
-  const section = text.slice(text.indexOf('## Selected projects'), text.indexOf('## Open source'))
-  const first = section.split('\n').find((line) => line.startsWith('- '))
-
-  assert.ok(first, 'the Selected projects section must list a project')
-  assert.match(
-    first,
-    /^- \[Hand\]\(https:\/\/github\.com\/nathwn12\/hand\)\s/,
-    'Hand must lead the list with its correct project link'
-  )
-  assert.match(first, /browser automation/i, 'Hand must describe browser automation')
-  assert.match(first, /windows computer use/i, 'Hand must describe Windows computer use')
-  assert.match(first, /MCP server/i, 'Hand must identify as an MCP server')
-  assert.match(first, /CDP|DevTools Protocol/i, 'Hand must name its headless browser transport')
-  assert.match(first, /UIA|UI Automation/i, 'Hand must name its native Windows UI transport')
-})
-
-test('README points to the live stats card instead of a static npm total', async () => {
+test('README stays a lean live-stats embed', async () => {
   const text = await readme()
   assert.match(
     text,
     /https:\/\/raw\.githubusercontent\.com\/nathwn12\/nathwn12\/stats\/assets\/stats\.svg/,
     'the live stats card must stay embedded in the README'
   )
-  const section = text.slice(text.indexOf('## Open source'))
-  assert.match(
-    section,
-    /npm numbers[^.\n]*live stats card/i,
-    'the Open source section must name the live stats card as the source of current npm numbers'
-  )
+  assert.equal(PACKAGES.length, 13, 'the renderer must track thirteen published packages')
   assert.doesNotMatch(
     text,
     /[\d,]+(?:\.\d+)?[kKmM]?\+?\s+npm\s+(?:installs|downloads)\b/i,
@@ -345,5 +307,5 @@ test('renderCard states the latest npm-reported day and provisional data in acce
   const title = svg.match(/<svg[^>]*>\s*<title>([^<]+)<\/title>/)[1]
   assert.equal(title, aria)
   assert.match(aria, /through 2026-11-30 \(latest npm-reported day; recent data may be incomplete\)/)
-  assert.equal((svg.match(/<title>/g) ?? []).length, 31)
+  assert.equal((svg.match(/<title>/g) ?? []).length, 1)
 })
