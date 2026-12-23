@@ -91,7 +91,7 @@ test('renderCard shows the four approved tiles with 11px labels and no commits',
   ]) {
     assert.ok(svg.includes(`>${label}</text>`), `missing tile label: ${label}`)
   }
-  assert.match(svg, />terrain<\/text>/)
+  assert.doesNotMatch(svg, />terrain<\/text>/)
   assert.doesNotMatch(svg, /nathwn12 — terrain/)
   assert.equal((svg.match(/font-size="11"/g) ?? []).length, 4)
   assert.equal((svg.match(/font-size="27"/g) ?? []).length, 4)

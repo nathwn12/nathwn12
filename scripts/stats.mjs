@@ -335,7 +335,7 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
 
   // Topographic (design 20): contour rings breathe counter-phase around the peak summit.
   const CX = 745
-  const CY = 118
+  const CY = 77
   const ringPath = (k, r) => {
     const pts = []
     for (let j = 0; j < 28; j++) {
@@ -354,7 +354,7 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
 
   const vmax = Math.max(...activity.map((day) => day.value), 1)
   const profile = activity
-    .map((day, i) => `${round(36 + (958 * i) / (activity.length - 1))},${round(216 - (day.value / vmax) * 18)}`)
+    .map((day, i) => `${round(36 + (958 * i) / (activity.length - 1))},${round(175 - (day.value / vmax) * 18)}`)
     .join(' L')
 
   const tiles = [
@@ -366,7 +366,7 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
   const tileText = tiles
     .map((tile, i) => {
       const x = i % 2 === 0 ? 36 : 238
-      const y = i < 2 ? 92 : 162
+      const y = i < 2 ? 51 : 121
       return [
         text(x, y, 11, tile.label, { fill: MAUVE, font: MONO }),
         text(x, y + 30, 27, tile.value, { weight: 700, font: MONO })
@@ -386,11 +386,10 @@ ${inner}
   <circle cx="${CX}" cy="${CY}" r="3" fill="${ACCENT}"/>
   <circle cx="${CX}" cy="${CY}" r="3" fill="none" stroke="${ACCENT}" stroke-width="1.5"><animate attributeName="r" values="3;13" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.6s" repeatCount="indefinite"/></circle>
 ${text(CX + 16, CY - 14, 12.5, `peak ${formatNumber(peakDay.value)} contributions · ${dayLabel(peakDay.date)}`, { weight: 700, font: MONO })}
-${text(36, 48, 16, 'terrain', { weight: 700 })}
 ${tileText}
   <path d="M${profile}" fill="none" stroke="${LINE2}" stroke-width="2" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="3s" repeatCount="indefinite"/></path>
-${text(W - 36, 192, 11.5, `daily contributions · ${dayLabel(activity.at(-1).date)}`, { anchor: 'end', fill: MAUVE, font: MONO })}
-${text(36, 228, 12, `${stampShort} · npm through ${dayLabel(through)} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
+${text(W - 36, 151, 11.5, `daily contributions · ${dayLabel(activity.at(-1).date)}`, { anchor: 'end', fill: MAUVE, font: MONO })}
+${text(36, 187, 12, `${stampShort} · npm through ${dayLabel(through)} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
   <defs><filter id="gr20"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.8;1.1;0.9;1.15;0.8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="seed" values="7;19;42;7" dur="0.9s" repeatCount="indefinite"/></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.66 0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0.028 0"/></filter></defs>
   <rect width="1030" height="240" filter="url(#gr20)"/>
 </svg>
