@@ -89,20 +89,20 @@ required it. Dark-surface family first, light-plate family at the end.
 
 | Token | Hex | Sampled source | Role |
 | VOID | #0E0A0B | Clothing/hair black mass (`#101010` bucket) | Dark plate background |
-| TILE | #241A1E | Hair mean `#25181F` | Raised tile, strata band |
+| TILE | #25181F | Hair mean `#25181F` | Raised tile, strata band |
 | PANEL | #2E2226 | Sky mid-shadow `#46343B` darkened | Raised panel on dark |
-| LINE | #4A363C | Sky mean `#46343B` | Hairlines, borders on dark |
-| LINE2 | #6E545A | Closed-eye mean `#693A43` | Visible strokes, dim shapes |
+| LINE | #46343B | Sky mean `#46343B` | Hairlines, borders on dark |
+| LINE2 | #693A43 | Closed-eye mean `#693A43` | Visible strokes, dim shapes |
 | MAUVE | #B99FA3 | Skin shadow `#A06060` lightened for text | Dim text on dark |
 | PALE | #E3CFC9 | Cloud highlight `#D6B3B0` lifted | Secondary bright text |
 | CREAM | #F3E3E0 | Brightest skin/cloud mixes | Primary text on dark |
-| BLOOD | #E06572 | Headband highlight `#FB8A81` deepened | Accent text/lines on dark |
-| DEEPRED | #9E2B3C | Eye mean `#F9054D` muted toward `#7E1F2F` | Accent fills, bars, text on light |
-| EMBER | #C96F5E | Headband coral mid-tones | Warm secondary accent/fill |
-| ROSE | #C98A8E | Muted rose mids `#8C5454`–`#A87070` lifted | Mid fill, label accent |
+| BLOOD | #F9726E | Headband brightest decile `#F9726E` (crop) | Accent text/lines on dark |
+| DEEPRED | #A81E3A | Eye core `#F9054D` muted toward `#7E1F2F` | Accent fills, bars, text on light |
+| EMBER | #D96A5A | Headband coral mid-tones toward `#FB8A81` | Warm secondary accent/fill |
+| ROSE | #B37874 | Face brightest decile `#B37874` (crop) | Mid fill, label accent |
 | SKINPLATE | #EFDCD6 | Cloud highlight `#D6B3B0` lifted to a plate | Light plate background |
 | INKPLATE | #221619 | Clothing mean `#1D1117` warmed | Text/borders on light |
-| DIMLIGHT | #6B4A4F | Face shadow mean `#6C4146` | Dim text on light |
+| DIMLIGHT | #6C4146 | Face shadow mean `#6C4146` | Dim text on light |
 | LINELIGHT | #C9ADA8 | Cloud highlight family `#D6B3B0` | Hairlines on light |
 
 ## Contrast proof (WCAG, text pairs actually used)
@@ -114,26 +114,26 @@ required it. Dark-surface family first, light-plate family at the end.
 | PALE on VOID | 13.15 |
 | MAUVE on VOID | 8.01 |
 | MAUVE on PANEL | 6.23 |
-| BLOOD on VOID | 5.88 |
-| BLOOD on PANEL | 4.57 |
-| ROSE on VOID | 7.04 |
-| CREAM on DEEPRED | 5.89 |
-| PALE on DEEPRED | 4.90 |
+| BLOOD on VOID | 7.18 |
+| BLOOD on PANEL | 5.58 |
+| ROSE on VOID | 5.49 |
+| CREAM on DEEPRED | 5.80 |
+| PALE on DEEPRED | 4.82 |
 | INKPLATE on SKINPLATE | 13.27 |
-| INKPLATE on EMBER | 4.95 |
-| INKPLATE on ROSE | 6.27 |
-| INKPLATE on BLOOD | 5.24 |
-| VOID on EMBER | 5.55 |
-| VOID on ROSE | 7.04 |
-| DEEPRED on SKINPLATE | 5.54 |
-| DIMLIGHT on SKINPLATE | 5.84 |
-| BLOOD on INKPLATE | 5.24 |
-| CREAM on TILE | 13.59 |
-| MAUVE on TILE | 6.89 |
+| INKPLATE on EMBER | 5.15 |
+| INKPLATE on ROSE | 4.89 |
+| INKPLATE on BLOOD | 6.40 |
+| VOID on EMBER | 5.77 |
+| VOID on ROSE | 5.49 |
+| DEEPRED on SKINPLATE | 5.45 |
+| DIMLIGHT on SKINPLATE | 6.40 |
+| BLOOD on INKPLATE | 6.40 |
+| CREAM on TILE | 13.73 |
+| MAUVE on TILE | 6.96 |
 | VOID on SKINPLATE | 14.88 |
-| CREAM on LINE | 8.96 |
+| CREAM on LINE | 9.30 |
 
-Every approved pairing passes 4.5:1. BLOOD on SKINPLATE does not (2.47) —
+Every approved pairing passes 4.5:1. BLOOD on SKINPLATE does not (2.1) —
 on light plates use DEEPRED for accents, never BLOOD.
 
 ## Colour theory
@@ -172,7 +172,8 @@ on light plates use DEEPRED for accents, never BLOOD.
 Dissected 2026-12-23 from the matched 1239×1239 crop at (221, 60) of the
 1600×2000 JEFFX ART portrait. Region means, buckets, luminance bands, hue
 counts, headband `#FB8A81` and eye `#F9054D` probes are measured values from
-that crop, not estimates. Tokens were first locked against the compressed
-GitHub avatar; every token sits inside its sampled crop range, and the two
-accent tokens (BLOOD, DEEPRED) deliberately sit between the compressed and
-true-res eye/headband values so text contrast survives both.
+that crop, not estimates. Tokens were first locked against the compressed GitHub avatar, then
+recalibrated 2026-12-23 to the full-res crop values above: BLOOD is now the
+headband's own brightest decile, DEEPRED sits between the true eye core
+`#F9054D` and its shadow `#7E1F2F`, and TILE/LINE/LINE2/DIMLIGHT are exact
+crop region means. Every token sits inside its sampled crop range.
