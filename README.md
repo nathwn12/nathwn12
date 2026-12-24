@@ -1,13 +1,20 @@
-# nathwn12
+<p align="center">
+  <img src="assets/icon.svg" width="120" height="120" alt="nathwn12 icon" />
+</p>
 
-Hi, I'm Nathan. This profile page shows one live card with my public
-package and GitHub activity numbers, refreshed on its own.
+<h1 align="center">nathwn12</h1>
 
-<!-- markdownlint-disable MD033 MD013 -->
+<p align="center">HI, I'M NATHAN - PACKAGES + GITHUB ACTIVITY, LIVE</p>
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/nathwn12/nathwn12/stats/assets/stats.svg" alt="npm downloads for the last 30 days and all time, GitHub contributions for the last 12 months, lifetime public PRs merged, and daily contributions for the last 30 days" />
 </p>
-<!-- markdownlint-enable MD033 MD013 -->
+
+<hr>
+
+<p align="center"><a href="#what-you-are-looking-at">What you are looking at</a> · <a href="#tracked-packages">Tracked packages</a> · <a href="#checks">Checks</a> · <a href="#license">License</a></p>
+
+Hi, I'm Nathan. This profile page shows one live card with my public package and GitHub activity numbers, refreshed on its own.
 
 ## What you are looking at
 
