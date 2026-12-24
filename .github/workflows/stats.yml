@@ -41,8 +41,6 @@ jobs:
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           set -euo pipefail
-          # Cheap cadence, quiet history: the card is fetched live every run, but npm
-          # totals only move daily, so publish only when the render actually changed.
           if git fetch --depth=1 origin stats 2>/dev/null && git rev-parse --verify --quiet origin/stats >/dev/null; then
             if cmp -s assets/stats.svg <(git show origin/stats:assets/stats.svg); then
               echo "stats card unchanged; nothing to publish"

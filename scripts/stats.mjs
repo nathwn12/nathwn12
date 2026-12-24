@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Standard library and fetch only — no dependencies, no build step.
 
 import { execFile } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -333,7 +332,6 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
     `${formatNumber(publicPRs)} public PRs merged lifetime; ` +
     `${activeDays} active days from ${activity[0].date} through ${activity.at(-1).date}`
 
-  // Topographic (design 20): contour rings breathe counter-phase around the peak summit.
   const CX = 745
   const CY = 77
   const ringPath = (k, r) => {
