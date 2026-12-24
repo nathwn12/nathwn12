@@ -1,20 +1,31 @@
 # nathwn12
 
-Hi, I'm Nathan. This profile page shows one live card with my public package and GitHub activity numbers, refreshed on its own.
+Hi, I'm Nathan. This profile page shows one live card with my public
+package and GitHub activity numbers, refreshed on its own.
 
+<!-- markdownlint-disable MD033 MD013 -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/nathwn12/nathwn12/stats/assets/stats.svg" alt="npm downloads for the last 30 days and all time, GitHub contributions for the last 12 months, lifetime public PRs merged, and daily contributions for the last 30 days" />
 </p>
+<!-- markdownlint-enable MD033 MD013 -->
 
 ## What you are looking at
 
-The card is generated, not hand-written. A scheduled workflow rebuilds it and publishes it to the `stats` branch, and this page embeds that file. The numbers on the card are always current, so nothing here hard-codes a total.
+The card is generated, not hand-written. A scheduled workflow rebuilds
+it and publishes it to the `stats` branch, and this page embeds that
+file. The numbers on the card are always current, so nothing here
+hard-codes a total.
 
-The card covers four things: package downloads over the last 30 days and all time, GitHub contributions over the last 12 months, lifetime public PRs merged, and daily contributions over the last 30 days. The work itself lives in the linked packages and in my repositories on [GitHub](https://github.com/nathwn12); this page only summarises it.
+The card covers four things: package downloads over the last 30 days
+and all time, GitHub contributions over the last 12 months, lifetime
+public PRs merged, and daily contributions over the last 30 days. The
+work itself lives in the linked packages and in my repositories on
+[GitHub](https://github.com/nathwn12); this page only summarises it.
 
 ## Tracked packages
 
-The card totals downloads across thirteen published packages I maintain, tracked in `scripts/stats.mjs`:
+The card totals downloads across thirteen published packages I
+maintain, tracked in `scripts/stats.mjs`:
 
 - [gladius-mcp](https://www.npmjs.com/package/gladius-mcp)
 - [hand-mcp](https://www.npmjs.com/package/hand-mcp)
@@ -30,14 +41,22 @@ The card totals downloads across thirteen published packages I maintain, tracked
 - [oc-discord-rpc](https://www.npmjs.com/package/oc-discord-rpc)
 - [oc-title](https://www.npmjs.com/package/oc-title)
 
+<!-- markdownlint-disable MD033 -->
 <details>
 <summary>How the card is made</summary>
 
-The `stats` workflow runs on a schedule and on demand. It tests the renderer, then runs `node scripts/stats.mjs`, which reads download counts from the npm registry and contribution data from GitHub, renders the card, and publishes `assets/stats.svg` to the `stats` branch. It only publishes when the card changes. Never hand-edit that published output; change the renderer instead.
+The `stats` workflow runs on a schedule and on demand. It tests the
+renderer, then runs `node scripts/stats.mjs`, which reads download
+counts from the npm registry and contribution data from GitHub,
+renders the card, and publishes `assets/stats.svg` to the `stats`
+branch. It only publishes when the card changes. Never hand-edit
+that published output; change the renderer instead.
 
-Design explorations for the card live in `.designs/`; open `preview.html` there to browse them.
+Design explorations for the card live in `.designs/`; open
+`preview.html` there to browse them.
 
 </details>
+<!-- markdownlint-enable MD033 -->
 
 ## Checks
 
