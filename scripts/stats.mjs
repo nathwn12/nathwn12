@@ -35,30 +35,10 @@ const ACTIVITY_DAYS = 30
 const GROUND = '#0E0A0B'
 const BONE = '#F3E3E0'
 const ACCENT = '#F9726E'
-const LINE = '#46343B'
-const LINE2 = '#693A43'
-const MAUVE = '#B99FA3'
-const MONO = "ui-monospace, 'Cascadia Mono', Consolas, monospace"
 const ACTIVITY_LEVELS = ['#1c3039', '#23606b', '#3293a2', ACCENT]
-const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 
 const W = 1030
 const H = 240
-const PAD = 32
-const RULE_Y = 62
-const CHART_X = PAD
-const CHART_W = 320
-const ACTIVITY_COLUMNS = 15
-const CELL = 15
-const CELL_STEP_X = 21.3
-const CELL_STEP_Y = 24
-const GRID_Y = 120
-const RIGHT_X = 396
-const COLUMN_W = 150
-const COLUMN_GAP = 12
-const LABEL_Y = 128
-const NUMBER_Y = 172
-const NUMBER_SIZE = 44
 
 const ACTIVITY_QUERY = `query {
   user(login: "${USER}") {
@@ -272,7 +252,6 @@ export function formatNumber(value) {
   return sign + String(Math.abs(integer)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
-const round = (value) => Number(value.toFixed(2))
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 export function recentDays(days, count = ACTIVITY_DAYS) {
@@ -302,28 +281,128 @@ export function levelFor(days) {
   }
 }
 
-function text(x, y, size, content, options = {}) {
-  const anchor = options.anchor ? ` text-anchor="${options.anchor}"` : ''
-  const weight = options.weight ? ` font-weight="${options.weight}"` : ''
-  const ls = options.ls ? ` letter-spacing="${options.ls}"` : ''
-  return (
-    `  <text x="${x}" y="${y}"${anchor}${weight}${ls} font-family="${options.font ?? FONT}" ` +
-    `font-size="${size}" fill="${options.fill ?? BONE}">${esc(content)}</text>`
-  )
+const DIGITS = [
+  [14, 17, 19, 21, 25, 17, 14],
+  [4, 12, 4, 4, 4, 4, 14],
+  [14, 17, 1, 6, 8, 16, 31],
+  [30, 1, 1, 14, 1, 1, 30],
+  [2, 6, 10, 18, 31, 2, 2],
+  [31, 16, 16, 30, 1, 1, 30],
+  [14, 16, 16, 30, 17, 17, 14],
+  [31, 1, 2, 4, 8, 8, 8],
+  [14, 17, 17, 14, 17, 17, 14],
+  [14, 17, 17, 15, 1, 1, 14]
+]
+
+function label(x, y, value, anchor = 'start') {
+  return `<text x="${x}" y="${y}" font-size="14" font-family="Consolas, monospace" fill="#E3CFC9" text-anchor="${anchor}">${esc(value)}</text>`
 }
 
-export function renderCard({ npmMonth, npmAllTime, through, contributions, publicPRs, activity, generated }) {
+function digits(x, value) {
+  const number = formatNumber(value)
+  const width = [...number].reduce((sum, char) => sum + (char === ',' ? 9 : 18), 0)
+  const scale = Math.min(1, 132 / width)
+  let offset = 0
+  let path = ''
+  for (const char of number) {
+    const comma = char === ','
+    const rows = comma ? [0, 0, 0, 0, 0, 3, 3, 2] : DIGITS[char]
+    rows.forEach((row, y) => {
+      for (let col = 0; col < 5; col++) {
+        if (row & (16 >> col)) {
+          const left = offset + 3 * (col - (comma ? 3 : 0))
+          path += `M${left} ${3 * y}h3v2.65H${left}Z`
+        }
+      }
+    })
+    offset += comma ? 9 : 18
+  }
+  return `<path data-number="${number}" transform="translate(${x} 72) scale(${scale} 1)" fill="${BONE}" d="${path}"/>`
+}
+
+function spectrum(activity, peak) {
+  return activity.map(({ value }, i) => {
+    let pixels = ''
+    const next = activity[i + 1]?.value ?? value
+    for (let j = 0; j < 6; j++) {
+      const day = i + j / 6
+      if (day > activity.length - 1) break
+      const height = peak ? 69 * (value * (1 - j / 6) + next * j / 6) / peak : 0
+      for (let k = 0; height > 0 && k < 23 && k * 3 <= height; k++) {
+        const noise = Math.sin((100 * day + k) * 345.79 + 13) * 8715
+        if (noise - Math.floor(noise) > 0.95 - k * 0.025) continue
+        const color = k * 3 > height - 5 ? ACCENT : '#B37874'
+        const x = 45 + Math.round(i * 555 / 29) + j * 3
+        pixels += `<rect x="${x}" y="${182 - k * 3}" width="2" height="2" fill="${color}"/>`
+      }
+    }
+    return `<g class="shimmer" style="animation-delay:${(i * 0.3 - 11).toFixed(1)}s">${pixels}</g>`
+  }).join('\n')
+}
+
+function horizon() {
+  const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+  const paths = ['', '', '']
+  for (let row = 0; row < 84; row++) {
+    let start = 0
+    let tone = 0
+    for (let col = 0; col <= 132; col++) {
+      const x = col - 66
+      const y = row - 42
+      const radius = Math.hypot(x, y)
+      const rim = radius - 29
+      const disk = Math.abs(y + x * 0.21 - 7 + 0.002 * x * x)
+      const light = Math.max(
+        rim < 0 ? 0 : 1.65 * Math.exp(-rim / 6),
+        1.95 * Math.exp(-disk / 3.7 - Math.abs(x) / 100)
+      )
+      const ink = light - (bayer[row % 4][col % 4] + 0.5) / 16
+      const next = col === 132 || ink <= 0 ? 0 : ink > 0.52 ? 2 : 1
+      if (next === tone) continue
+      if (tone) paths[tone] += `M${start * 3} ${row * 3}h${(col - start) * 3}v3H${start * 3}Z`
+      start = col
+      tone = next
+    }
+  }
+  return `<style>
+    @keyframes tilt {
+      from { transform: rotate(-5deg) }
+      to { transform: rotate(5deg) }
+    }
+    @keyframes flow { to { stroke-dashoffset: -144 } }
+    @keyframes glint { 0%,12%,100% { opacity:.74 } 4% { opacity:1 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .shimmer { animation: glint 11s linear infinite }
+      .orbit { transform-origin: 198px 126px; animation: tilt 8s ease-in-out infinite alternate }
+      .stream { animation: flow 4s linear infinite }
+    }
+  </style>
+  <defs>
+    <clipPath id="panel"><path d="M641 0H1030V240H641Z"/></clipPath>
+    <path id="corona" d="${paths[1]}"/>
+    <clipPath id="pixels"><use href="#corona"/></clipPath>
+  </defs>
+  <g clip-path="url(#panel)">
+    <g transform="translate(652 6) scale(.9)" shape-rendering="geometricPrecision">
+      <g class="orbit">
+        <use href="#corona" fill="#d45462"/>
+        <path fill="#edc3bd" d="${paths[2]}"/>
+        <g clip-path="url(#pixels)" fill="none" stroke="#edc3bd" stroke-width="7">
+          <path class="stream" stroke-dasharray="27 9 6 36 12 54" d="M0 156 Q198 168 396 73"/>
+          <path class="stream" style="animation-duration:6s" stroke-dasharray="9 39 21 75" d="M0 168 Q198 180 396 85"/>
+        </g>
+      </g>
+    </g>
+  </g>`
+}
+
+export function renderCard({ npmMonth, npmAllTime, through, contributions, publicPRs, activity }) {
   if (!Array.isArray(activity) || activity.length !== ACTIVITY_DAYS) {
     throw new Error(`expected ${ACTIVITY_DAYS} activity days, got ${Array.isArray(activity) ? activity.length : 'none'}`)
   }
   const activeDays = activity.filter((day) => day.value > 0).length
   const peakDay = activity.reduce((best, day) => (day.value > best.value ? day : best), activity[0])
   const avg = Math.round(activity.reduce((sum, day) => sum + day.value, 0) / activity.length)
-  const dayLabel = (iso) => {
-    const date = new Date(`${iso}T00:00:00Z`)
-    return `${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${date.getUTCDate()}`
-  }
-  const stampShort = generated.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase()
   const summary =
     `${formatNumber(npmMonth)} npm package downloads in the last 30 days, ` +
     `${formatNumber(npmAllTime)} all-time npm downloads across ${PACKAGES.length} packages ` +
@@ -332,64 +411,25 @@ export function renderCard({ npmMonth, npmAllTime, through, contributions, publi
     `${formatNumber(publicPRs)} public PRs merged lifetime; ` +
     `${activeDays} active days from ${activity[0].date} through ${activity.at(-1).date}`
 
-  const CX = 745
-  const CY = 77
-  const ringPath = (k, r) => {
-    const pts = []
-    for (let j = 0; j < 28; j++) {
-      const a = (2 * Math.PI * j) / 28
-      const wob = r * (1 + 0.09 * Math.sin(a * 3 + k * 1.7) + 0.05 * Math.sin(a * 5 + k))
-      pts.push(`${Math.round(wob * Math.cos(a))},${Math.round(wob * 0.62 * Math.sin(a))}`)
-    }
-    const head = `fill="none" stroke="${LINE}" stroke-width="${k === 5 ? '1.4' : '1.2'}"`
-    return k === 5
-      ? `      <path d="M${pts.join(' L')} Z" ${head} stroke-dasharray="7 6"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="7s" repeatCount="indefinite"/></path>`
-      : `      <path d="M${pts.join(' L')} Z" ${head}/>`
-  }
-  const radii = [16, 30, 46, 64, 84, 105]
-  const outer = radii.map((r, k) => (k >= 3 ? ringPath(k, r) : null)).filter(Boolean).join('\n')
-  const inner = radii.map((r, k) => (k < 3 ? ringPath(k, r) : null)).filter(Boolean).join('\n')
-
-  const vmax = Math.max(...activity.map((day) => day.value), 1)
-  const profile = activity
-    .map((day, i) => `${round(36 + (958 * i) / (activity.length - 1))},${round(175 - (day.value / vmax) * 18)}`)
-    .join(' L')
-
-  const tiles = [
-    { label: 'npm downloads · 30 days', value: formatNumber(npmMonth) },
-    { label: 'npm · all-time', value: formatNumber(npmAllTime) },
-    { label: 'GitHub contributions · 12 mo', value: formatNumber(contributions) },
-    { label: 'PRs merged · lifetime', value: formatNumber(publicPRs) }
+  const metrics = [
+    ['npm · 30d', npmMonth],
+    ['npm · all time', npmAllTime],
+    ['contribs · 1y', contributions],
+    ['merged PRs', publicPRs]
   ]
-  const tileText = tiles
-    .map((tile, i) => {
-      const x = i % 2 === 0 ? 36 : 238
-      const y = i < 2 ? 51 : 121
-      return [
-        text(x, y, 11, tile.label, { fill: MAUVE, font: MONO }),
-        text(x, y + 30, 27, tile.value, { weight: 700, font: MONO })
-      ].join('\n')
-    })
-    .join('\n')
+  const tiles = metrics.map(([name, value], i) => {
+    const x = 45 + 143 * i
+    return label(x, 59, name) + digits(x, value)
+  }).join('\n')
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}">
   <title>${esc(summary)}</title>
   <rect width="${W}" height="${H}" fill="${GROUND}"/>
-  <g transform="translate(${CX} ${CY})"><g><animateTransform attributeName="transform" type="scale" values="1;1.03;1" keyTimes="0;0.5;1" dur="7s" repeatCount="indefinite"/>
-${outer}
-  </g><g><animateTransform attributeName="transform" type="scale" values="1.025;0.99;1.025" keyTimes="0;0.5;1" dur="7s" begin="-3.5s" repeatCount="indefinite"/>
-${inner}
-  </g></g>
-  <path d="M${CX - 8} ${CY} L${CX} ${CY - 10} L${CX + 8} ${CY} Z" fill="${BONE}"/>
-  <circle cx="${CX}" cy="${CY}" r="3" fill="${ACCENT}"/>
-  <circle cx="${CX}" cy="${CY}" r="3" fill="none" stroke="${ACCENT}" stroke-width="1.5"><animate attributeName="r" values="3;13" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.6s" repeatCount="indefinite"/></circle>
-${text(CX + 16, CY - 14, 12.5, `peak ${formatNumber(peakDay.value)} contributions · ${dayLabel(peakDay.date)}`, { weight: 700, font: MONO })}
-${tileText}
-  <path d="M${profile}" fill="none" stroke="${LINE2}" stroke-width="2" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="3s" repeatCount="indefinite"/></path>
-${text(W - 36, 151, 11.5, `daily contributions · ${dayLabel(activity.at(-1).date)}`, { anchor: 'end', fill: MAUVE, font: MONO })}
-${text(36, 187, 12, `${stampShort} · npm through ${dayLabel(through)} · avg ${avg}/day · ${activeDays} active days · survey: github + npm`, { fill: MAUVE, font: MONO })}
-  <defs><filter id="gr20"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.8;1.1;0.9;1.15;0.8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="seed" values="7;19;42;7" dur="0.9s" repeatCount="indefinite"/></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.66 0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0.028 0"/></filter></defs>
-  <rect width="1030" height="240" filter="url(#gr20)"/>
+  ${horizon()}
+  ${tiles}
+  ${label(45, 211, 'DAILY CONTRIBUTIONS  /  30D')}
+  ${label(596, 211, `AVG ${avg}   /   PEAK ${peakDay.value}`, 'end')}
+  <g id="daily">${spectrum(activity, peakDay.value)}</g>
 </svg>
 `
 }
