@@ -168,7 +168,7 @@ test('README stays a lean live-stats embed', async () => {
   const text = await readme()
   assert.match(
     text,
-    /https:\/\/raw\.githubusercontent\.com\/nathwn12\/nathwn12\/stats\/assets\/stats\.svg/,
+    /https:\/\/raw\.githubusercontent\.com\/nathwn12\/nathwn12\/refs\/heads\/stats\/assets\/stats\.svg/,
     'the live stats card must stay embedded in the README'
   )
   assert.equal(PACKAGES.length, 13, 'the renderer must track thirteen published packages')
